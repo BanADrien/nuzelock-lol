@@ -10,10 +10,18 @@ ne l'arrete pas).
 Au premier lancement, le PC doit etre connecte a Internet (liste des champions,
 portraits, icone de profil). Ensuite tout est garde en cache et l'appli marche hors ligne.
 
-Copier sur le PC de jeu
------------------------
-Copier tout le dossier "Nuzlocke LoL" (n'importe ou, par exemple sur le Bureau).
-Rien a installer : Windows 10 ou 11 suffit (PowerShell est deja present).
+Installer (icone sur le Bureau)
+------------------------------
+1. Sur https://github.com/BanADrien/nuzelock-lol : bouton vert "Code" puis "Download ZIP".
+2. Clic droit sur le ZIP, "Extraire tout...", puis ouvrir le dossier extrait.
+3. Double-cliquer sur "Installer.cmd". Si Windows affiche "Windows a protege votre ordinateur",
+   cliquer sur "Informations complementaires" puis "Executer quand meme".
+L'appli est copiee dans %LOCALAPPDATA%\Programs\Nuzlocke LoL et un raccourci "Nuzlocke LoL"
+(avec son icone) apparait sur le Bureau et dans le menu Demarrer. Le ZIP et le dossier extrait
+peuvent ensuite etre supprimes.
+Mettre a jour : refaire les memes etapes avec un ZIP plus recent (les runs sont gardees).
+Depuis un clone git, Installer.cmd cree seulement le raccourci vers le clone ("git pull" met a jour).
+Rien d'autre a installer : Windows 10 ou 11 suffit (PowerShell est deja present).
 Les runs sont enregistrees a part, dans %LOCALAPPDATA%\NuzlockeLoL : une run par fichier
 (runs\1.json, runs\2.json...), plus reglages.json et le cache. Pour deplacer les runs d'un PC
 a l'autre, copier aussi ce dossier. runs\N.precedent.json contient l'etat juste avant la
