@@ -354,7 +354,13 @@
   }
   function lireIcone() {
     return api('/api/icone').then(function (rep) {
-      etat.iconeClient = rep.disponible && rep.icone ? String(rep.icone) : null;
+      var avant = etat.clientOk;
+      etat.clientOk = !!rep.disponible;
+      // client ouvert apres l'appli : on reprend aussi le rang, et l'icone du jeu se met a jour
+      if (etat.clientOk && !avant) lireClassement();
+      if (etat.clientOk !== avant) majIconeJeu();
+      if (!rep.disponible) return;
+      etat.iconeClient = rep.icone ? String(rep.icone) : null;
       if (rep.disponible && rep.nom) noterPseudo(rep.nom, rep.tag);
       majCarte();
     }).catch(function () { });
@@ -591,6 +597,41 @@
     if (!etat.fondHasard && etat.index && etat.index.liste.length) etat.fondHasard = etat.index.liste[Math.floor(Math.random() * etat.index.liste.length)].id;
     return etat.fondHasard ? { id: etat.fondHasard, legende: nom(etat.fondHasard) } : null;
   }
+  /* Menu : carrousel des illustrations de l'equipe de la derniere run jouee (celle de « Continuer »),
+     une image toutes les 6 s en fondu. Sans equipe : fond fixe de choixFondMenu. */
+  var carrousel = null; // { cle, minuteur }
+  function arreterCarrousel() { if (carrousel) { clearInterval(carrousel.minuteur); carrousel = null; } }
+  function equipeFondMenu() {
+    var e = RU.derniereJouee(etat.runs);
+    var ids = e ? RU.resume(e.run).equipe : [];
+    return ids.length ? { n: e.n, ids: ids } : null;
+  }
+  function lancerCarrousel(f, equipe) {
+    var cle = 'equipe:' + equipe.n + ':' + equipe.ids.join(',');
+    if (carrousel && carrousel.cle === cle) return;
+    arreterCarrousel();
+    f.setAttribute('data-id', cle);
+    f.querySelectorAll('.splash').forEach(function (n) { n.remove(); });
+    var leg = vider($('fond-legende')), i = -1;
+    function actif() { return carrousel && carrousel.cle === cle; }
+    function suivant() {
+      i = (i + 1) % equipe.ids.length;
+      var id = equipe.ids[i], bloc = splash(id, 'splash-titre');
+      bloc.firstChild.loading = 'eager';
+      // la nouvelle image se pose par-dessus et apparait en fondu ; l'ancienne part une fois recouverte
+      bloc.firstChild.addEventListener('load', function () {
+        if (!actif()) return;
+        vider(leg).className = 'fond-legende forge';
+        leg.appendChild(el('span', { classe: 'forge-titre', texte: 'Equipe de la run ' + equipe.n }));
+        leg.appendChild(el('strong', { classe: 'forge-nom', texte: nom(id) }));
+        if (equipe.ids.length > 1) leg.appendChild(el('span', { classe: 'forge-victoires', texte: (equipe.ids.indexOf(id) + 1) + ' / ' + equipe.ids.length }));
+        setTimeout(function () { if (actif()) f.querySelectorAll('.splash').forEach(function (n) { if (n !== bloc) n.remove(); }); }, 1300);
+      });
+      f.insertBefore(bloc, leg);
+    }
+    carrousel = { cle: cle, minuteur: equipe.ids.length > 1 ? setInterval(suivant, 6000) : null };
+    suivant();
+  }
   function majFond(vue) {
     var f = $('fond-titre');
     var menu = VUES_MENU.indexOf(vue) !== -1 || (vue === 'parametres' && !etat.run);
@@ -598,6 +639,9 @@
     f.hidden = $('braises').hidden = !plein;
     // la carte 3D est cachee sous le fond plein ecran : on arrete son rendu
     if (etat.carte) etat.carte.pause(plein);
+    var equipe = menu ? equipeFondMenu() : null;
+    if (equipe) { lancerCarrousel(f, equipe); return; }
+    arreterCarrousel();
     if (!plein) return;
     var choix = null;
     if (menu) choix = choixFondMenu();
@@ -914,7 +958,7 @@
     var choix = etat.choixLancer;
     var vivants = R.vivants(run);
     var seul = vivants.length === 1 && R.fatigueIgnoree(run, vivants[0], r);
-    corps.appendChild(el('p', { classe: 'consigne', texte: etat.banni ? nom(etat.banni) + ' est banni' + (vivants.length > 1 ? ' : choisis un autre champion.' : '. C\'est ton seul champion : relance la file avec lui.') : 'Qui monte cette fois ? Lance la file, puis clique sur ton champion.' }));
+    corps.appendChild(el('p', { classe: 'consigne' }, [iconeJeu(), etat.banni ? nom(etat.banni) + ' est banni' + (vivants.length > 1 ? ' : choisis un autre champion.' : '. C\'est ton seul champion : relance la file avec lui.') : 'Qui monte cette fois ? Lance la file, puis clique sur ton champion.']));
     if (seul) corps.appendChild(el('p', { classe: 'note', texte: nom(vivants[0]) + ' est fatigue, mais c\'est ton seul champion vivant : il continue.' }));
     var grille = el('ul', { classe: 'grille' });
     vivants.forEach(function (id) {
@@ -943,50 +987,41 @@
     corps.appendChild(grille);
     if (!choix.id || !R.estVivant(run, choix.id)) return;
 
-    // Style : choisi avant (verrouille), ou pendant la partie avec Regard tactique
-    var bloc = el('div', { classe: 'bloc-style' });
+    // Build : liste deroulante a droite du champion choisi (verrouille une fois lance), ou pendant la partie avec Regard tactique
     var styles = stylesJouables(choix.id);
     var libre = R.niveau(run, 'regard') > 0;
     var fiche = run.fiches[choix.id] || {};
+    var choixBuild = null;
     if (r.styleImpose && styles.length) {
-      if (libre) {
-        bloc.appendChild(el('p', null, ['Regard tactique : tu choisiras le style pendant la partie ', iconesStyles(choix.id, { taille: 20 })]));
-      } else if (styles.length === 1) {
-        bloc.appendChild(el('p', null, [el('span', { classe: 'verrou', texte: 'Style verrouille' }), ' ', avecIcone(styles[0])]));
-      } else {
+      if (libre) choixBuild = el('span', { classe: 'note', texte: 'Build choisi pendant la partie (Regard tactique)' });
+      else {
         if (!choix.style || styles.indexOf(choix.style) === -1) choix.style = styles.indexOf(fiche.dernierStyle) !== -1 ? fiche.dernierStyle : styles[0];
-        bloc.appendChild(el('p', { texte: 'Style de la partie (il sera verrouille une fois lance) :' }));
-        bloc.appendChild(el('div', { classe: 'choix-style', role: 'group', 'aria-label': 'Style de la partie' }, styles.map(function (s) {
-          return el('button', { type: 'button', classe: 'btn discret' + (s === choix.style ? ' actif' : ''), 'aria-pressed': s === choix.style ? 'true' : 'false',
-            onclick: function () { choix.style = s; memoriserSelection(choix.id, s); rendrePanneau(); } }, [avecIcone(s)]);
-        })));
+        choixBuild = el('label', { classe: 'choix-build' }, [
+          IS.iconeStyle(choix.style, 20, 'vivant'),
+          el('select', { 'aria-label': 'Build de la partie', disabled: styles.length < 2,
+            onchange: function (ev) { choix.style = ev.target.value; memoriserSelection(choix.id, choix.style); rendrePanneau(); } },
+            styles.map(function (s) { return el('option', { value: s, selected: s === choix.style, texte: libelle(s) }); }))
+        ]);
       }
     }
-    corps.appendChild(bloc);
-    var style = r.styleImpose && !libre ? (styles.length > 1 ? choix.style : styles[0]) : undefined;
-    corps.appendChild(risqueDefaite(choix.id, style, libre && r.styleImpose, vivants.length));
+    corps.appendChild(el('div', { classe: 'ligne-choisi' }, [portrait(choix.id, 'moyen'), el('strong', { texte: nom(choix.id) }), choixBuild]));
+    var style = r.styleImpose && !libre ? (choix.style || styles[0]) : undefined;
     corps.appendChild(el('div', { classe: 'actions' }, [
       el('button', { type: 'button', classe: 'btn principal grand', onclick: function () { lancerPartie(choix.id, 'manuel', null, style); } }, ['Lancer avec ' + nom(choix.id)]),
       el('button', { type: 'button', classe: 'btn discret', onclick: function () { lancerSimulation(choix.id, style); }, title: 'Fausse partie acceleree, pour essayer l\'appli sans le jeu' }, ['Simuler une partie'])
     ]));
-    var etatJeu = !reglagesApp().suiviAuto ? 'Suivi du jeu coupe dans les parametres : tout se saisit a la main.'
-      : (etat.avertLive || 'Le suivi du jeu est actif : une partie detectee avec un champion de ta collection se lance toute seule.');
-    corps.appendChild(el('p', { classe: 'note', texte: etatJeu }));
+    if (etat.avertLive) corps.appendChild(el('p', { classe: 'note', texte: etat.avertLive }));
   }
-
-  /* Ce que coute une defaite avec ce champion et ce style ; alerte rouge si c'est la fin de la run.
-     styleInconnu : style choisi pendant la partie (Regard tactique). */
-  function risqueDefaite(id, style, styleInconnu, nbVivants) {
-    var r = regles(), vies = viesDe(id), restants = stylesJouables(id);
-    var meurtVies = vies - 1 <= 0;
-    var meurtStyle = r.styleImpose && (styleInconnu ? restants.length <= 1 : !!style && restants.filter(function (s) { return s !== style; }).length === 0);
-    var meurt = meurtVies || meurtStyle;
-    var perte = r.styleImpose ? (style ? 'perd le style ' + libelle(style) + ' et 1 vie' : 'perd le style joue et 1 vie') : 'perd 1 vie';
-    var texte = 'Si defaite : ' + nom(id) + ' ' + perte + (meurt ? ' -> meurt.' : ' (reste ' + pluriel(vies - 1, 'vie') + ').');
-    var fin = meurt && nbVivants === 1;
-    return el('p', { classe: 'risque' + (meurt ? ' grave' : '') + (fin ? ' fatal' : ''), role: fin ? 'alert' : null }, [
-      texte, fin ? el('strong', { texte: ' C\'est ton dernier champion en vie : defaite = fin de la run.' }) : null
-    ]);
+  /* Petite icone : l'appli lit-elle le jeu ? vert = partie lue, or = client LoL connecte, gris = rien */
+  function iconeJeu() {
+    var suivi = reglagesApp().suiviAuto;
+    var niveau = !suivi ? 'coupe' : etat.liveOk ? 'partie' : etat.clientOk ? 'client' : 'absent';
+    var texte = { coupe: 'Suivi du jeu coupe (Parametres)', partie: 'Partie LoL lue', client: 'Client LoL connecte', absent: 'Jeu non detecte' }[niveau];
+    return el('span', { classe: 'icone-jeu ' + niveau, id: 'icone-jeu', title: texte, role: 'img', 'aria-label': texte });
+  }
+  function majIconeJeu() {
+    var ancien = $('icone-jeu');
+    if (ancien) ancien.replaceWith(iconeJeu());
   }
 
   function lancerPartie(id, source, cleLive, style) {
@@ -1423,18 +1458,21 @@
       traiterAnalyse(L.analyserPartie(etat.sim.a(t), etat.sim.nomActif, etat.index), 'simulation');
       return;
     }
+    // client LoL : recherche toutes les 15 s tant qu'il est absent (ouvert apres l'appli), toutes les 60 s sinon
+    if (++boucle.secondes % (etat.clientOk ? 60 : 15) === 0) lireIcone();
     if (!reglagesApp().suiviAuto || etat.menu || !etat.run || etat.run.statut !== 'en_cours' || etat.demandeLive) return;
     // le jeu est interroge toutes les 3 s pendant une partie, toutes les 5 s sinon
     if (boucle.compteur++ % (etat.liveSource === 'jeu' || etat.run.partieEnCours ? 3 : 5) !== 0) return;
     etat.demandeLive = true;
     api('/api/live').then(function (rep) {
       etat.demandeLive = false;
+      if (!!rep.disponible !== !!etat.liveOk) { etat.liveOk = !!rep.disponible; majIconeJeu(); }
       if (rep.disponible && typeof rep.joueur === 'string') { var pj = decouperPseudo(rep.joueur); noterPseudo(pj.nom, pj.tag); }
       if (rep.disponible && rep.partie) traiterAnalyse(L.analyserPartie(rep.partie, rep.joueur, etat.index), 'jeu');
       else if (etat.liveSource === 'jeu') { etat.live = null; etat.liveSource = null; etat.avertLive = ''; rafraichirPartie(); }
     }).catch(function () { etat.demandeLive = false; });
   }
-  boucle.compteur = 0;
+  boucle.compteur = 0; boucle.secondes = 0;
 
   /* --- Scenes de fin de partie ----------------------------------------------------- */
   function ouvrirScene(classe) {
@@ -1781,7 +1819,6 @@
   // Equipe : les 6 emplacements (vides visibles) ; clic -> fiche
   function rendreEquipe(corps) {
     var run = etat.run, r = regles();
-    corps.appendChild(el('p', { classe: 'consigne', texte: run.collection.length + ' sur ' + R.EQUIPE_MAX + '. Seule l\'equipe se joue ; un 7e champion capture oblige a en relacher un.' }));
     corps.appendChild(el('p', { classe: 'liens-equipe' }, [
       el('button', { type: 'button', classe: 'btn discret mini', onclick: function () { aller('morts'); } }, ['Morts (' + run.cimetiere.length + ')'])
     ]));
@@ -1843,8 +1880,8 @@
       corps.appendChild(el('p', { classe: 'styles-fiche' },
         vivants.map(function (s) { return puceStyle(s, 'vivant'); })
           .concat(mortsS.map(function (s) { return puceStyle(s, 'mort'); }))
-          .concat(restants.map(function (x) { return puceStyle(x.style, 'restant'); }))
-          .concat([el('span', { classe: 'restants', texte: restants.length ? pluriel(restants.length, 'style') + ' encore a obtenir' : 'Tous les styles obtenus' })])));
+          .concat([el('span', { classe: 'restants', texte: restants.length ? 'A obtenir :' : 'Tous les styles obtenus' })])
+          .concat(restants.map(function (x) { return puceStyle(x.style, 'restant'); }))));
     }
     var actions = el('div', { classe: 'fiche-actions' });
     if (vivant && run.statut === 'en_cours' && E.objetsUtiles(run, 'fiche', { id: id }, r, stylesDe).indexOf('pilule') !== -1) {
@@ -1993,10 +2030,11 @@
 
   function pct(x) { return String(x).replace('.', ',') + ' %'; }
   var MATIERES = { bois: 'Bois', metal: 'Metal', or: 'Or', diamant: 'Diamant' };
-  // Table de rarete par type de coffre, Trefle actuel (et le niveau suivant pour le type choisi)
-  function tableTaux(run, typeChoisi) {
+  // Table de rarete par type de coffre, Trefle actuel (et le niveau suivant pour le type choisi) ;
+  // seul : uniquement le coffre choisi (ecran Coffres)
+  function tableTaux(run, typeChoisi, seul) {
     var n = R.niveau(run, 'trefle'), max = E.prixSuivant(run, 'trefle') === null;
-    var lignes = E.TYPES_COFFRE.map(function (t) { return [E.NOMS_COFFRE[t], E.tauxRarete(run, t), t === typeChoisi]; });
+    var lignes = (seul ? [typeChoisi] : E.TYPES_COFFRE).map(function (t) { return [E.NOMS_COFFRE[t], E.tauxRarete(run, t), t === typeChoisi]; });
     if (!max) lignes.push([E.NOMS_COFFRE[typeChoisi] + ', Trefle niveau ' + (n + 1), E.tauxRarete(run, typeChoisi, n + 1), false]);
     return el('table', { classe: 'taux' }, [
       el('thead', null, [el('tr', null, [el('th', { texte: '' })].concat(E.RARETES.map(function (x) { return el('th', { scope: 'col', classe: 'r-' + x, texte: E.NOMS_RARETES[x] }); })))]),
@@ -2014,13 +2052,6 @@
     if (!etat.typeCoffre) etat.typeCoffre = E.TYPES_COFFRE.filter(function (t) { return parType[t] > 0; })[0] || E.rangCoffreRun(run);
     var type = etat.typeCoffre, dispo = parType[type];
     // rang des coffres et prochain coffre du chemin
-    var rs = E.rangSuivant(run), pc = E.prochainCoffreChemin(run);
-    corps.appendChild(el('p', { classe: 'rang-coffres' }, [
-      el('strong', { texte: 'Rang des coffres : ' + MATIERES[E.rangCoffreRun(run)] }),
-      rs ? ' — ' + MATIERES[rs.type] + ' dans ' + pluriel(rs.dans, 'partie') : ' (rang maximum)',
-      el('br'),
-      'Prochain coffre sur le chemin : case ' + pc.case + ' (' + MATIERES[pc.type].toLowerCase() + ', dans ' + pluriel(pc.dans, 'partie') + ').'
-    ]));
     // inventaire des coffres par type : un onglet par type
     corps.appendChild(el('div', { classe: 'types-coffre', role: 'tablist', 'aria-label': 'Type de coffre' }, E.TYPES_COFFRE.map(function (t) {
       return el('button', { type: 'button', role: 'tab', classe: 'type-coffre m-' + t + (t === type ? ' actif' : '') + (parType[t] ? '' : ' vide'), 'aria-selected': t === type ? 'true' : 'false',
@@ -2045,13 +2076,11 @@
     }
     zone.appendChild(el('div', { classe: 'coffre-info' }, [
       el('p', { classe: 'coffre-compte', id: 'coffre-compte', texte: texteCompteCoffres() }),
-      el('p', { classe: 'note', id: 'coffre-detail', texte: texteDetailCoffres() }),
       el('button', { type: 'button', classe: 'btn principal grand', id: 'btn-ouvrir-coffre', hidden: !dispo, onclick: ouvrirCoffre }, ['Ouvrir le ' + E.NOMS_COFFRE[type].toLowerCase()]),
-      el('p', { classe: 'note', texte: texteChancesFin(run) + ' Legendaire garanti au plus tard dans ' + pluriel(E.GARANTIE_LEGENDAIRE - (run.profil.coffres.sansLegendaire || 0), 'coffre') + '.' }),
       el('div', { classe: 'tirage', id: 'tirage', 'aria-live': 'polite' })
     ]));
     corps.appendChild(zone);
-    corps.appendChild(tableTaux(run, type));
+    corps.appendChild(tableTaux(run, type, true));
 
     var nObjets = Object.keys(run.profil.inventaire || {}).reduce(function (t, k) { return t + (run.profil.inventaire[k] || 0); }, 0);
     corps.appendChild(el('p', { classe: 'actions' }, [el('button', { type: 'button', classe: 'btn', onclick: function () { aller('inventaire'); } }, ['Voir l\'inventaire (' + pluriel(nObjets, 'objet') + ')'])]));
@@ -2073,14 +2102,6 @@
   function texteCompteCoffres() {
     var t = etat.typeCoffre || 'bois', n = E.coffresParType(etat.run, jourLocal())[t];
     return n ? pluriel(n, 'coffre') + ' ' + E.NOMS_COFFRE[t].replace('Coffre ', '') + ' a ouvrir' : 'Rien a ouvrir ici pour l\'instant';
-  }
-  function texteDetailCoffres() {
-    var run = etat.run, gratuits = E.gratuitsRestants(run, jourLocal());
-    return (gratuits ? pluriel(gratuits, 'coffre gratuit', 'coffres gratuits') + ' aujourd\'hui (' + MATIERES[E.rangCoffreRun(run)].toLowerCase() + ')' : 'Gratuit du jour deja pris') + '.';
-  }
-  function texteChancesFin(run) {
-    var c = E.chancesFin(run);
-    return 'En fin de partie, gagnee ou perdue : ' + E.TYPES_COFFRE.slice().reverse().map(function (t) { return MATIERES[t].toLowerCase() + ' ' + pct(c[t]); }).join(', ') + ' (un coffre au plus).';
   }
 
   /* Inventaire : quantite, rarete, effet, moment. actions : bouton direct pour les objets utilisables hors partie */
@@ -2117,7 +2138,6 @@
     if ($('btn-ouvrir-coffre')) $('btn-ouvrir-coffre').hidden = true;
     // compteur a jour tout de suite ; l'objet se range seul dans le sac au tirage
     if ($('coffre-compte')) $('coffre-compte').textContent = texteCompteCoffres();
-    if ($('coffre-detail')) $('coffre-detail').textContent = texteDetailCoffres();
     var animation;
     if (etat.sceneCoffre) {
       // 3D : le coffre tremble, le couvercle s'ouvre, faisceau a la couleur de la rarete

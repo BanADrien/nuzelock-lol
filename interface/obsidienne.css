@@ -434,3 +434,16 @@ body.au-menu .voile-carte { background: none; }
 /* Inventaire : objet pas encore vu */
 .badge-nouveau { display: inline-block; margin-left: .5rem; padding: .05rem .45rem; font-size: .78rem; font-weight: 800; color: #fff; background: #e0352b; border-radius: .6rem; vertical-align: .1em; }
 .collection .carte-champion.etat-rate { box-shadow: inset 0 3px 0 #c9a46a, inset 0 0 0 1px var(--trait), 0 3px 0 rgba(30,14,8,.45); }
+/* fiche : style jamais obtenu, en pointilles et estompe (ne pas le confondre avec un style possede) */
+.puce-style.restant:not(.seule) { background: transparent; box-shadow: none; border: 1px dashed var(--trait); color: var(--cendre-gris); opacity: .6; }
+/* Lancer : champion choisi, son build a droite (liste deroulante) */
+.ligne-choisi { display: flex; align-items: center; gap: .8rem; margin-top: 1.2rem; }
+.ligne-choisi strong { font-size: 1.2rem; }
+.choix-build { display: inline-flex; align-items: center; gap: .5rem; margin-left: auto; }
+.choix-build select { padding: .45rem 2rem .45rem .7rem; font: inherit; font-weight: 700; color: var(--os-clair); background: var(--obs); border: 1px solid var(--lave); border-radius: 3px; cursor: pointer; }
+.choix-build select:disabled { cursor: default; opacity: .75; }
+.choix-build select option { color: #f3e6d6; background: #3a241c; }
+/* Lancer : petite pastille, l'appli lit-elle le jeu ? */
+.icone-jeu { display: inline-block; width: .75rem; height: .75rem; margin-right: .55rem; border-radius: 50%; vertical-align: .05em; background: #6e6669; box-shadow: 0 0 0 2px rgba(0,0,0,.25); }
+.icone-jeu.client { background: var(--or, #f1c04a); box-shadow: 0 0 8px rgba(241,192,74,.6); }
+.icone-jeu.partie { background: #4cd07a; box-shadow: 0 0 8px rgba(76,208,122,.7); }
