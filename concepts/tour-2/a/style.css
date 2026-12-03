@@ -1,0 +1,206 @@
+/* Direction A - Expedition : toile ciree, corde, rivets de laiton, insignes emailles.
+   Le geste fort : la navigation en etiquettes de bagage suspendues a une corde. */
+@import url('../base.css');
+
+:root {
+  --pin: #2f5a46; --pin-fonce: #1d3a2d; --corde: #d9a441; --toile: #c9b48a; --toile-claire: #e6d8b4;
+  --signal: #c8402e; --noyer: #3b2a1e; --encre: #241912; --laiton: #b88a3a; --focus: #f6c955;
+  --titre: 'Rockwell', 'Rockwell Nova', 'Roboto Slab', 'Bahnschrift', Georgia, serif;
+  --texte: 'Corbel', 'Segoe UI', sans-serif;
+}
+body { font: 17px/1.4 var(--texte); color: var(--encre); background: var(--pin-fonce); }
+.voile-carte { background: radial-gradient(ellipse at 50% 60%, rgba(29,58,45,.35), rgba(20,32,24,.82)); }
+.retour-sommaire { color: rgba(230,216,180,.7); }
+
+/* Toile : texture generee si elle existe, sinon trame CSS */
+.toile, .panneau, .fiche, .article, .objet, .stele, .hud .joueur-texte {
+  background-color: var(--toile);
+  background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.035) 0 2px, transparent 2px 5px), repeating-linear-gradient(-45deg, rgba(255,255,255,.05) 0 2px, transparent 2px 6px);
+}
+/* toile ciree verte (texture generee) pour les zones sombres */
+.solde, .bourse, .alerte, .stats div { background-color: var(--pin-fonce); background-image: url('assets/fond.png'); background-size: 256px; }
+
+/* --- HUD ------------------------------------------------------------------------------- */
+.hud { top: 0; left: 0; right: 0; display: grid; grid-template-columns: auto 1fr auto; align-items: start; padding: 1rem 1.4rem 0; pointer-events: none; }
+.hud > * { pointer-events: auto; }
+.joueur { display: flex; align-items: center; gap: .1rem; }
+.icone-joueur {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 4.6rem; height: 4.6rem; border-radius: 50%;
+  font: 700 2rem/1 var(--titre); color: var(--toile-claire);
+  background: radial-gradient(circle at 35% 30%, #417a5f, var(--pin) 55%, var(--pin-fonce));
+  border: 5px solid var(--laiton); box-shadow: 0 0 0 2px var(--noyer), 0 4px 0 rgba(0,0,0,.35);
+}
+.joueur-texte { margin-left: -1.2rem; padding: .45rem 1.2rem .5rem 1.8rem; border: 2px dashed rgba(59,42,30,.45); outline: 3px solid var(--noyer); box-shadow: 0 4px 0 rgba(0,0,0,.3); }
+.pseudo { margin: 0; font: 700 1.3rem/1.1 var(--titre); color: var(--encre); }
+.pseudo .tag { margin-left: .15rem; font: 400 .95rem var(--texte); color: #6b5a40; }
+.rang { margin: .1rem 0 0; font: 700 1.05rem/1.1 var(--titre); color: var(--pin); }
+.rang .lp { margin-left: .5rem; font: 700 .95rem var(--texte); color: var(--signal); }
+.run { margin: .15rem 0 0; font-size: .85rem; color: #5a4a35; }
+
+/* la corde et les etiquettes */
+.menu { position: relative; display: flex; justify-content: center; gap: 2.2rem; padding-top: .3rem; }
+.menu::before { content: ''; position: absolute; left: 8%; right: 8%; top: .55rem; height: 5px; border-radius: 3px;
+  background: repeating-linear-gradient(115deg, var(--corde) 0 5px, #a77a2a 5px 8px); box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+.onglet-menu {
+  position: relative; margin-top: .35rem; padding: .7rem 1.5rem .8rem 1.9rem; border: 0;
+  font: 700 1.25rem/1 var(--titre); color: var(--encre); background: var(--toile-claire);
+  clip-path: polygon(1rem 0, 100% 0, 100% 100%, 1rem 100%, 0 50%);
+  transform-origin: 50% -1.2rem; transform: rotate(-2deg);
+  transition: transform .25s cubic-bezier(.3, 1.6, .5, 1);
+}
+.onglet-menu:nth-child(2) { transform: rotate(2.5deg); }
+.onglet-menu::before { content: ''; position: absolute; left: .55rem; top: 50%; width: .5rem; height: .5rem; margin-top: -.25rem; border-radius: 50%; background: var(--noyer); box-shadow: inset 0 0 0 2px var(--laiton); }
+.onglet-menu:hover { transform: rotate(0deg) translateY(2px); }
+.onglet-menu[aria-current="page"] { background: var(--corde); transform: rotate(0deg) translateY(4px); }
+
+.bourse { display: flex; align-items: center; gap: .5rem; margin: 0; padding: .5rem 1.1rem .5rem .6rem; background: var(--noyer); border: 3px solid var(--laiton); border-radius: 2rem; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+.bourse b { font: 700 1.6rem/1 var(--titre); color: var(--toile-claire); }
+.ico-piece { width: 2rem; height: 2rem; object-fit: contain; }
+.repli-piece { display: inline-block; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe7a0, #d9a441 50%, #8a5f1c); box-shadow: inset 0 0 0 2px #6e4a14; }
+
+/* --- Podium : bornes de sentier ------------------------------------------------------ */
+.podium { left: 1.6rem; bottom: 0; }
+.podium-titre { margin: 0 0 .4rem; font: 700 1rem var(--titre); color: var(--toile-claire); text-shadow: 0 2px 0 rgba(0,0,0,.5); }
+.steles { display: flex; align-items: flex-end; gap: .7rem; }
+.stele { display: flex; flex-direction: column; align-items: center; width: 7rem; padding: .7rem .4rem 1rem; text-align: center; border: 3px solid var(--noyer); border-bottom: 0; clip-path: polygon(50% 0, 100% 1.4rem, 100% 100%, 0 100%, 0 1.4rem); }
+.stele.p1 { order: 2; height: 12rem; } .stele.p2 { order: 1; height: 10rem; } .stele.p3 { order: 3; height: 8.6rem; }
+.stele .place { font: 700 1.8rem/1 var(--titre); color: var(--signal); }
+.stele .nom { margin-top: .3rem; font: 700 1.05rem var(--titre); }
+.stele .nb { font-size: .85rem; color: #5a4a35; }
+
+.medaillon { display: inline-grid; place-items: center; flex: none; border-radius: 50%; font: 700 1.1rem/1 var(--titre); color: var(--toile-claire);
+  background: radial-gradient(circle at 35% 30%, #4a8a6a, var(--pin) 60%, var(--pin-fonce)); border: 3px solid var(--laiton); box-shadow: 0 0 0 2px var(--noyer); }
+.medaillon.moyen { width: 3rem; height: 3rem; margin-top: .3rem; }
+.medaillon.grand { width: 4.6rem; height: 4.6rem; font-size: 1.6rem; }
+.medaillon.geant { width: 7rem; height: 7rem; font-size: 2.6rem; border-width: 5px; }
+.medaillon.mort { background: radial-gradient(circle at 35% 30%, #8d867b, #5c564d 60%, #3a352f); color: #d8d0c0; }
+
+/* --- LANCER : fanion de signalisation --------------------------------------------------- */
+.lancer {
+  min-width: 23rem; padding: 1.5rem 2.2rem 1.2rem 6.4rem; border: 0; text-align: right; color: #fff4dc;
+  background: linear-gradient(180deg, #d9533c, var(--signal) 60%, #9c2e20);
+  clip-path: polygon(4.4rem 0, 100% 0, 100% 100%, 0 100%);
+  transition: filter .15s, padding .2s;
+}
+.lancer::before { content: ''; position: absolute; inset: .55rem .55rem 0 .55rem; border: 2px dashed rgba(255,240,210,.55); border-bottom: 0; clip-path: polygon(4rem 0, 100% 0, 100% 100%, 0 100%); pointer-events: none; }
+.lancer-texte { display: block; font: 700 3.6rem/1 var(--titre); letter-spacing: .06em; text-shadow: 0 3px 0 #7a2216; }
+.lancer small { display: block; margin-top: .35rem; font: 700 1rem var(--texte); color: #ffd9b8; }
+.lancer:hover { filter: brightness(1.08); padding-right: 2.6rem; }
+.lancer:active { filter: brightness(.95); }
+
+/* --- Panneau : la feuille de toile se deplie depuis le bas ------------------------------ */
+.panneau {
+  left: 50%; top: 6.6rem; bottom: 1.2rem; width: min(64rem, 94vw); transform: translateX(-50%);
+  border: 38px solid var(--corde); border-image: url('assets/cadre.png') 19% round; background-clip: padding-box;
+}
+.panneau.entre { animation: deplie .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes deplie { from { transform: translateX(-50%) translateY(40vh) rotate(-3deg); opacity: 0; } 60% { opacity: 1; } }
+.panneau-tete { display: flex; align-items: center; justify-content: space-between; padding: .4rem 1rem .6rem; border-bottom: 3px double var(--noyer); }
+.panneau-tete h1 { margin: 0; font: 700 2.6rem/1 var(--titre); color: var(--pin-fonce); }
+.fermer { width: 2.6rem; height: 2.6rem; border: 3px solid var(--noyer); border-radius: 50%; background: var(--toile-claire); font: 700 1.6rem/1 var(--titre); transition: transform .15s; }
+.fermer:hover { transform: rotate(90deg); }
+.panneau-corps { padding: 1rem; }
+
+/* Boutique */
+.solde { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; padding: .7rem 1.2rem; background: var(--noyer); color: var(--toile-claire); border: 3px solid var(--laiton); }
+.solde-libelle { font: 700 1.2rem var(--titre); }
+.solde-montant { display: flex; align-items: center; gap: .6rem; }
+.solde-montant b { font: 700 2.6rem/1 var(--titre); color: #ffe2a0; }
+.solde-montant .ico-piece { width: 2.8rem; height: 2.8rem; }
+.consigne, .note { margin: .4rem 0 .8rem; color: #4a3b28; }
+.etal { display: grid; grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr)); gap: 1rem; }
+.article { position: relative; display: grid; grid-template-columns: auto 1fr; gap: .2rem .8rem; padding: 1rem; border: 3px solid var(--noyer); box-shadow: 0 5px 0 rgba(59,42,30,.4); }
+.article::before, .article::after { content: ''; position: absolute; top: .4rem; width: .55rem; height: .55rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f0d08a, var(--laiton) 60%, #6e4a14); }
+.article::before { left: .4rem; } .article::after { right: .4rem; }
+.article-icone { grid-row: span 2; display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--pin); border: 3px solid var(--laiton); }
+.glyphe { width: 2rem; height: 2rem; fill: none; stroke: var(--toile-claire); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.article h3 { margin: 0; align-self: end; font: 700 1.15rem/1.1 var(--titre); }
+.niveaux { display: flex; gap: .3rem; align-self: start; }
+.niveaux i { width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--noyer); background: transparent; }
+.niveaux i.plein { background: radial-gradient(circle at 35% 30%, #f0d08a, var(--laiton) 60%, #6e4a14); }
+.article-effet { grid-column: 1 / -1; margin: .4rem 0 .6rem; font-size: .95rem; }
+.acheter, .utiliser, .action, .fermer-fiche { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; padding: .55rem 1rem; border: 3px solid var(--noyer);
+  font: 700 1rem var(--titre); color: #fff4dc; background: var(--signal); box-shadow: 0 4px 0 #7a2216; transition: transform .1s, box-shadow .1s; }
+.acheter { grid-column: 1 / -1; }
+.acheter .ico-piece { width: 1.3rem; height: 1.3rem; }
+.acheter:not([disabled]):hover, .utiliser:hover, .action:not([disabled]):hover, .fermer-fiche:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #7a2216; }
+.acheter:not([disabled]):active, .utiliser:active, .action:not([disabled]):active { transform: translateY(3px); box-shadow: 0 1px 0 #7a2216; }
+.acheter[disabled], .action[disabled] { background: #8a7c66; color: #e9e0cc; box-shadow: 0 4px 0 #5a4f40; }
+.article-max { grid-column: 1 / -1; margin: 0; font: 700 1rem var(--titre); color: var(--pin); }
+.article.achete { animation: tampon .45s ease-out; }
+@keyframes tampon { 30% { transform: scale(1.04) rotate(-1deg); } }
+
+/* Collection : onglets en etiquettes, insignes sur toile */
+.onglets { display: flex; gap: .4rem; margin-bottom: 1rem; }
+.onglet { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem 1.1rem; border: 3px solid var(--noyer); background: var(--toile-claire); font: 700 1.1rem var(--titre); clip-path: polygon(.7rem 0, 100% 0, 100% 100%, .7rem 100%, 0 50%); }
+.onglet:hover { background: #f2e6c4; }
+.onglet[aria-selected="true"] { background: var(--pin); color: var(--toile-claire); }
+.compte { min-width: 1.6rem; padding: .1rem .35rem; border-radius: 1rem; background: var(--noyer); color: var(--toile-claire); font-size: .85rem; text-align: center; }
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1.1rem; }
+.tuile { display: flex; flex-direction: column; align-items: center; gap: .25rem; width: 100%; padding: .9rem .4rem .8rem; border: 0; background: transparent; animation: pose .4s calc(var(--i) * 50ms) cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes pose { from { transform: scale(.6) rotate(-8deg); opacity: 0; } }
+.tuile .medaillon { transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); }
+.tuile:hover .medaillon { transform: rotate(-6deg) scale(1.06); }
+.tuile-nom { font: 700 1.1rem var(--titre); }
+.tuile-info { font-size: .85rem; color: #5a4a35; }
+.fatigue { display: inline-flex; gap: .2rem; }
+.fatigue i { width: .7rem; height: .7rem; border-radius: 50%; border: 2px solid var(--corde); }
+.fatigue i.pris { background: var(--signal); border-color: #7a2216; }
+
+.sac { display: grid; gap: .8rem; }
+.objet { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; padding: .7rem 1rem; border: 3px solid var(--noyer); border-left-width: 10px; animation: pose .35s calc(var(--i) * 50ms) ease-out both; }
+.objet.r-commun { border-left-color: #8a8070; } .objet.r-rare { border-left-color: #3a78b8; } .objet.r-epique { border-left-color: #8c4fb0; } .objet.r-legendaire { border-left-color: var(--corde); }
+.objet-image { display: grid; place-items: center; width: 4.4rem; height: 4.4rem; border-radius: 50%; background: var(--pin-fonce); border: 3px solid var(--laiton); }
+.ico-objet { width: 3.8rem; height: 3.8rem; object-fit: contain; }
+.repli-objet { display: block; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff2c2, #d9a441 55%, #7a5012); }
+.objet h3 { margin: 0; font: 700 1.2rem var(--titre); }
+.qte { margin-left: .5rem; font: 700 1rem var(--texte); color: var(--signal); }
+.objet-rarete { margin: 0; font-weight: 700; font-size: .9rem; }
+.r-commun .objet-rarete { color: #6b6255; } .r-rare .objet-rarete { color: #2f68a3; } .r-epique .objet-rarete { color: #7a3f9e; } .r-legendaire .objet-rarete { color: #a8701a; }
+.objet-effet, .objet-moment { margin: .1rem 0 0; font-size: .95rem; }
+.objet-moment { color: #5a4a35; }
+
+/* Fiche */
+.fiche { color: var(--encre); border: 4px solid var(--noyer); box-shadow: 0 0 0 4px var(--laiton), 0 20px 50px rgba(0,0,0,.6); }
+.fiche[open] { animation: deplie-fiche .35s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes deplie-fiche { from { transform: translateY(30px) rotate(2deg); opacity: 0; } }
+.fiche::backdrop { background: rgba(20,32,24,.7); }
+.fiche form { padding: 1.4rem 1.6rem; }
+.fiche-tete { display: flex; gap: 1.2rem; align-items: center; }
+.fiche h2 { margin: 0; font: 700 2.4rem/1 var(--titre); color: var(--pin-fonce); }
+.fiche-titre { margin: .2rem 0; font-style: italic; }
+.fiche-region { margin: 0 0 .3rem; font-weight: 700; color: var(--pin); }
+.fiche-fatigue { display: flex; gap: .5rem; align-items: center; font-size: .9rem; }
+.fiche-mort { margin: 0; color: #6b6255; font-weight: 700; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1.2rem 0; }
+.stats div { padding: .5rem; text-align: center; background: var(--noyer); color: var(--toile-claire); border: 2px solid var(--laiton); }
+.stats dt { font-size: .8rem; } .stats dd { margin: 0; font: 700 1.5rem var(--titre); }
+.fiche h3 { margin: 0 0 .4rem; font: 700 1.1rem var(--titre); }
+.styles { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; }
+.style { padding: .25rem .7rem; background: var(--pin); color: var(--toile-claire); border: 2px solid var(--laiton); font-weight: 700; }
+.style.perdu { background: transparent; color: #7a6d5a; border-color: #8a7c66; text-decoration: line-through; }
+.fiche-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.raison { font-size: .9rem; color: #5a4a35; }
+.fiche-pied { display: flex; justify-content: flex-end; margin-top: 1.2rem; }
+.fermer-fiche { background: var(--pin); box-shadow: 0 4px 0 var(--pin-fonce); }
+
+/* Etiquettes de la carte, alerte, eclat */
+.carte-num { padding: .15rem .5rem; font: 700 .9rem var(--titre); color: var(--encre); background: var(--toile-claire); border: 2px solid var(--noyer); }
+.carte-num.atteint { background: var(--corde); }
+.alerte { padding: .7rem 1.3rem; font: 700 1rem var(--titre); color: var(--toile-claire); background: var(--pin-fonce); border: 3px solid var(--laiton); box-shadow: 0 5px 0 rgba(0,0,0,.4); }
+.alerte.entre { animation: tombe .35s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes tombe { from { transform: translate(-50%, -30px) rotate(-3deg); opacity: 0; } }
+.eclat::before { content: ''; position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border: 3px dashed var(--corde); border-radius: 50%; animation: eclat .5s ease-out forwards; }
+@keyframes eclat { from { transform: scale(.3) rotate(0); opacity: 1; } to { transform: scale(1.6) rotate(90deg); opacity: 0; } }
+
+@media (max-width: 900px) {
+  .hud { grid-template-columns: 1fr auto; } .menu { grid-column: 1 / -1; grid-row: 2; }
+  .podium { display: none; }
+  .lancer { min-width: 0; left: 0; clip-path: none; text-align: center; padding: 1rem; }
+  .lancer::before { display: none; }
+}
+
+:root { --lueur-coffre: #ffd36a; }
+
+/* toile ciree verte (texture generee) sur les zones sombres, apres leurs regles propres */
+.solde, .bourse, .alerte, .stats div { background-color: var(--pin-fonce); background-image: url('assets/fond.png'); background-size: 256px; }

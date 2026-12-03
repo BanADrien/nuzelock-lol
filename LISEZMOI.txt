@@ -1,0 +1,148 @@
+NUZLOCKE LOL
+============
+
+Lancer
+------
+Double-cliquer sur "Nuzlocke LoL.cmd". Une fenetre noire s'ouvre et la page s'affiche
+dans le navigateur. Pour arreter, fermer l'onglet suffit : la fenetre noire se ferme
+toute seule une trentaine de secondes apres le dernier onglet de l'appli (recharger la page
+ne l'arrete pas).
+Au premier lancement, le PC doit etre connecte a Internet (liste des champions,
+portraits, icone de profil). Ensuite tout est garde en cache et l'appli marche hors ligne.
+
+Copier sur le PC de jeu
+-----------------------
+Copier tout le dossier "Nuzlocke LoL" (n'importe ou, par exemple sur le Bureau).
+Rien a installer : Windows 10 ou 11 suffit (PowerShell est deja present).
+Les runs sont enregistrees a part, dans %LOCALAPPDATA%\NuzlockeLoL : une run par fichier
+(runs\1.json, runs\2.json...), plus reglages.json et le cache. Pour deplacer les runs d'un PC
+a l'autre, copier aussi ce dossier. runs\N.precedent.json contient l'etat juste avant la
+derniere action (filet de securite). L'ancien run.json (une seule run) devient la run 1 au
+premier lancement ; il est garde tel quel. Une run supprimee depuis le menu est mise de cote
+dans runs\supprimees (jamais effacee).
+
+Le menu d'accueil
+-----------------
+A l'ouverture : Continuer la run (la derniere run en cours jouee), Nouvelle run (tirage des
+starters ; les autres runs restent sauvegardees), Charger une run (runs en cours, avec
+Supprimer), Historique des runs (runs perdues ou abandonnees, detail en lecture seule).
+Plus discret : Parametres. Depuis l'appli, le bouton Menu (en haut) y ramene.
+
+L'accueil
+---------
+La carte : ton bonhomme gravit la pente, un pas par partie jouee. Une stele toutes les
+5 parties, un cristal vert pour chaque capture, une tombe pour chaque mort.
+Le decor suit ton rang : prairie en Iron, puis roche, cendres, lave, et volcan en
+eruption en Challenger. La tete du bonhomme est ton icone de profil.
+En haut : ton rang (cliquer dessus pour le saisir a la main), le menu, ton argent.
+En bas : les 3 champions qui ont le plus de victoires (morts compris), et le bouton
+"Lancer une partie".
+
+Regles
+------
+- Depart : 3 starters de roles differents, on en garde un.
+- Equipe de 6 : tu ne possedes que 6 champions, seuls jouables (menu "Equipe").
+  Capturer un 7e champion ouvre "Qui remplacer ?" : tu relaches un membre, ou le nouveau.
+  Un champion relache n'est pas mort : il redevient capturable plus tard, comme un nouveau
+  (fiche neuve ; l'ancienne reste dans la Collection).
+- Victoire : une tentative de capture (deux avec le Double filet). Une carte par champion
+  adverse eligible, avec ses chances ; tu en choisis une, puis le jet se joue.
+  - Parties 1 a 5 : capture garantie (100 %), seulement parmi les champions que tu as tues.
+  - Ensuite : 10 % par kill + 3 % par assist sur ce champion, plafond 100 %.
+- Vies : chaque champion arrive avec 1 vie (petits coeurs sur ses cartes et sa fiche).
+- Defaite : 1 vie ET le style joue sont perdus. Le champion meurt (cimetiere) quand il n'a
+  plus de vie OU plus de style vivant. Le Talisman evite les deux.
+- Recapture d'un champion de l'equipe : +1 vie et un style jamais obtenu (+1 vie seule s'il
+  n'en reste plus). Retour du cimetiere : 1 vie et un style jamais obtenu, sinon impossible.
+- Fatigue : 4 parties d'affilee avec le meme champion, et il doit se reposer une partie
+  (grise dans "Lancer une partie"). La petite barre sous chaque champion montre ou il en
+  est. Ton seul champion vivant ne se fatigue jamais. Les parties annulees ne comptent pas.
+- Run perdue quand plus aucun champion n'a de style vivant. "Abandonner la run" (Parametres)
+  arrete la run : elle part dans l'historique et l'appli revient au menu.
+- Argent, ameliorations, objets et coffres sont propres a chaque run : une nouvelle run
+  demarre a 0 piece, sans amelioration ni objet, avec son propre coffre du jour.
+
+Styles de build
+---------------
+Chaque champion obtenu recoit un style de build (AD critique, AP burst, Tank...). Le
+recapturer lui debloque un style jamais obtenu. Un style perdu ne revient jamais par capture
+(seul l'objet Rappel le fait revivre, avec 1 vie de plus).
+Le style se choisit AVANT de lancer la partie, puis il est verrouille (sauf Regard tactique
+ou Oeil tactique : choix pendant la partie). Les styles possibles par champion sont dans
+donnees\styles.json, fichier texte modifiable a la main.
+
+Argent
+------
+En fin de partie, ta ligne K/D/A, CS et vision (lue dans le jeu, ou saisie) rapporte :
++15 par kill, +5 par assist, -10 par mort, +1 par tranche de 10 CS, +1 par point de vision,
++100 pour une victoire. Tout est reglable dans Parametres. Les LP ne rapportent rien.
+
+Boutique (ameliorations permanentes)
+------------------------------------
+Lame affutee, Lien d'equipe, Bourse, Regard tactique, Double filet, Flair du pillard,
+Trefle, Deuxieme cle, Endurance (+1 partie avant le repos par niveau).
+Aucun coffre ne s'achete.
+
+Coffres et objets
+-----------------
+Quatre coffres : bois, metal, or, diamant. Chances d'objet (commun/rare/epique/legendaire) :
+  bois 75/20/4,5/0,5 ; metal 50/35/12/3 ; or 25/40/27/8 ; diamant 0/30/45/25.
+  Le Trefle ameliore toutes les tables (6 points par niveau passent vers les raretes hautes).
+Rang des coffres : monte avec les parties de la run (gagnees ou perdues). Bois au depart,
+metal a 10 parties, or a 30, diamant a 80. L'ecran Coffres montre le rang et le suivant.
+- Coffre du jour : un gratuit par jour (deux avec la Deuxieme cle), au rang actuel.
+- Chemin : chaque partie fait avancer d'une case (les parties annulees ne comptent pas).
+  Un coffre toutes les 10 cases, au rang de la case ; ceux a venir sont visibles sur la carte.
+- Fin de partie, gagnee ou perdue : un coffre au plus, 1 % diamant, 3 % or, 5 % metal,
+  15 % bois. Flair du pillard : ces chances x1,25 par niveau.
+Les coffres gagnes avant cette version sont devenus des coffres de bois.
+Un objet par coffre (un legendaire au plus tard au 30e coffre). L'appli propose chaque objet au bon moment ("Utiliser X ?"), jamais sans
+ton accord : au lancement d'une partie, sur l'ecran de capture, apres un jet rate, avant
+de valider une defaite, au cimetiere ou depuis la fiche d'un champion.
+Legendaire Masterball : sur l'ecran de capture, la carte du champion de ton premier kill
+passe a 100 %. Premier kill lu dans le jeu ; en saisie a la main, l'appli te demande lequel.
+Boutique, Inventaire et Coffres sont les trois icones du bord droit de l'accueil. Pastille
+rouge : coffres a ouvrir, ou objets nouveaux (marques vus en ouvrant l'inventaire).
+
+Palier de 3 victoires : Reroll ou Nouveau style
+-----------------------------------------------
+Apres 3 victoires avec un champion (depuis sa capture ou son dernier palier), sa fiche
+propose au choix :
+- "Nouveau style" : un style jamais obtenu, sans vie en plus ;
+- "Reroll" : il est relache (ni mort, il redevient capturable) et laisse sa
+place a un champion de la meme region tire au hasard, jamais un champion deja vivant chez
+toi. Le nouveau arrive avec un style et des statistiques a zero. Les regions sont dans
+donnees\regions.json, modifiable a la main (liste "incertains" : regions a verifier).
+
+Ce qui est automatique
+----------------------
+- Partie en cours (pendant une partie LoL) : champion joue, les deux equipes, tes kills et
+  assists sur chaque adversaire, ta ligne K/D/A, CS et vision, et le resultat annonce.
+  La partie s'ouvre toute seule si ton champion est vivant et pas au repos.
+- Rang, LP et icone de profil : lus dans le client LoL quand il est ouvert.
+- Roles des champions : fichier communautaire merakianalytics.com, rafraichi une fois
+  par semaine ; sinon fichier embarque (donnees\roles.json).
+
+Ce qui reste manuel (et toujours possible)
+------------------------------------------
+- Le resultat de chaque partie est TOUJOURS confirme par un clic (Victoire / Defaite).
+- Kills et assists : boutons + et - sur chaque adversaire ; "Ajouter" un adversaire si la
+  partie n'est pas lue. Ligne de fin de partie, LP, rang et icone se saisissent a la main.
+- "Champion banni" : la partie ne compte pas, retour direct au choix d'un autre champion.
+- "Partie annulee" : remake, partie qui ne doit pas compter.
+- Essayer sans le jeu : "Simuler une partie" dans "Lancer une partie".
+- Le rond a gauche de LANCER montre le champion de la prochaine partie et son style ; un
+  clic permet d'en changer. Par defaut : le dernier joue, sinon le premier disponible.
+
+Si quelque chose ne marche pas
+------------------------------
+- Page "Session absente" ou "Serveur injoignable" : relancer Nuzlocke LoL.cmd.
+- Rien n'est detecte pendant la partie : verifier "Suivre la partie en cours" dans
+  Parametres ; sinon tout se saisit a la main.
+- Carte vide : le navigateur doit accepter WebGL (tout navigateur recent le fait).
+
+Collection
+----------
+Le menu "Collection" a trois onglets : Obtenus (equipe et relaches), Morts, Rates (captures
+tentees et ratees, champions jamais obtenus, avec la partie et le %). Un clic ouvre la fiche.
+Le journal d'une run se lit dans son detail, depuis l'Historique du Menu.

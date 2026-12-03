@@ -1,0 +1,1 @@
+three.js 0.187.0, paquet npm officiel "three" (build/three.module.js + build/three.core.js). Licence MIT : three-LICENSE.txt

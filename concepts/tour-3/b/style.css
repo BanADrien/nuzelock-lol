@@ -1,0 +1,30 @@
+@import url('../base.css');
+/* B. Donjon colore : briques violettes, gemmes cyan, torches orange ; panneaux sombres, texte clair.
+   Menu en colonne a gauche (couloir de donjon). Carte : violet et braise, rendu pixelise x4 (gros pixels).
+   Titres en Press Start 2P. */
+:root {
+  --fond: #2a1745; --texte: #f4ecff; --panneau: #2a1745; --voile: rgba(26, 10, 46, .7);
+  --accent: #39e6e0; --accent-texte: #ffd23f; --sur-accent: #2a1745; --focus: #39e6e0;
+  --titre: 'Press Start 2P', monospace; --titre-taille: 26px; --rang-taille: 20px; --lancer-taille: 40px;
+  --cadre-img: url('assets/cadre.png'); --cadre-coupe: 12; --cadre-ep: 24px; --cadre-couleur: #6b3fa0;
+  --bouton-img: url('assets/bouton.png'); --bouton-coupe: 8; --bouton-ep: 16px; --bouton-couleur: #ff8a1f; --sur-bouton: #2a1745;
+  --pip-vide: #4a4660; --pip-plein: #39e6e0; --ombre-texte: 3px 3px 0 #1a0d33;
+}
+.haut { padding-left: 1rem; }
+.joueur { min-width: 17rem; }
+/* menu en colonne sous le joueur */
+.menu { position: fixed; left: 1rem; top: 10.5rem; flex-direction: column; gap: .6rem; }
+.onglet { width: 13rem; text-align: left; font-size: 21px; }
+.rang .lp { color: #b38cf0; }
+.podium { left: 16rem; }
+.podium h2 { color: #ffd23f; }
+/* socles de pierre, gemme au sommet */
+.stele { background: #4a2d78; color: #f4ecff; box-shadow: inset 0 -10px 0 #2a1745, inset 0 8px 0 #39e6e0, inset 0 12px 0 #1fa6a2, inset 6px 0 0 #6b3fa0; padding-top: 1.1rem; }
+.stele .place { color: #ffd23f; text-shadow: 3px 3px 0 #2a1745; font-size: 20px; }
+.portrait.tete { border: 4px solid #ff8a1f; background: #1a0d33; }
+.lancer { background: #ff8a1f; color: #2a1745; box-shadow: inset 0 8px 0 #ffd23f, inset 0 -10px 0 #c25a0a; }
+.lancer:hover { background: #ff9d3f; }
+.lancer small { color: #4a1f00; }
+.article h3 { color: #ffd23f; }
+.alerte { background: #2a1745; border-color: #39e6e0; }
+@media (max-width: 1100px) { .menu { position: static; flex-direction: row; } .onglet { width: auto; } .podium { left: 1rem; } }

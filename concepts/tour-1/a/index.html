@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuzlocke LoL : table de campagne</title>
+<style>
+  /* Direction A : table de campagne. Noyer, feutre vert, laiton ; carte en maquette sur la table. */
+  :root {
+    --noyer: #2b1d14;
+    --noyer-clair: #4a3220;
+    --feutre: #20392c;
+    --laiton: #c49a45;
+    --laiton-clair: #e8c878;
+    --papier: #eadcbf;
+    --encre: #24170f;
+    --sang: #8c2f24;
+    --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    --main: "Segoe Print", "Bradley Hand", "Palatino Linotype", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background:
+      repeating-linear-gradient(92deg, rgba(0,0,0,.08) 0 2px, transparent 2px 9px),
+      linear-gradient(180deg, #33231a, var(--noyer));
+    color: var(--papier);
+    font: 1.0625rem/1.55 var(--serif);
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: 100vh;
+  }
+  header {
+    display: flex; align-items: baseline; gap: 2rem; flex-wrap: wrap;
+    padding: 1.1rem 2rem .6rem;
+  }
+  h1 { margin: 0; font-size: 2rem; font-weight: normal; letter-spacing: .01em; }
+  h1 small { display: block; font-size: 1rem; color: var(--laiton-clair); font-style: italic; }
+  .rang-texte { font-size: 1.25rem; }
+  .rang-texte strong { color: var(--laiton-clair); font-weight: normal; font-size: 1.6rem; }
+  .bourse {
+    margin-left: auto; display: flex; align-items: center; gap: .6rem;
+    font-size: 1.5rem; color: var(--laiton-clair);
+  }
+  .bourse svg { width: 2rem; height: 2rem; }
+  .bourse span { font-size: 1rem; color: var(--papier); opacity: .75; }
+
+  main {
+    display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.6rem;
+    padding: .4rem 2rem 2rem;
+  }
+  /* La table : feutre dans un cadre de laiton */
+  .table {
+    position: relative; min-height: 30rem;
+    background: radial-gradient(ellipse at 50% 45%, #2a4a39, var(--feutre) 70%);
+    border: 3px solid var(--laiton);
+    box-shadow: inset 0 0 0 6px var(--noyer-clair), inset 0 0 60px rgba(0,0,0,.55);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .table canvas { display: block; }
+  .scene, .calque { position: absolute; inset: 10px; }
+  .calque { pointer-events: none; overflow: hidden; }
+  .legende {
+    position: absolute; left: 1.2rem; bottom: 1rem;
+    background: var(--papier); color: var(--encre);
+    padding: .35rem .8rem; font-size: .9rem; border-radius: 2px;
+    box-shadow: 2px 3px 0 rgba(0,0,0,.35);
+    transform: rotate(-1.2deg);
+  }
+  .legende i { font-style: normal; display: inline-block; width: .8rem; height: .8rem; margin: 0 .3rem 0 .8rem; vertical-align: -1px; }
+  .legende i:first-child { margin-left: 0; }
+  .i-capture { background: #3e9c7b; transform: rotate(45deg); }
+  .i-mort { background: #6d6a66; border-radius: .4rem .4rem 0 0; }
+
+  /* Etiquettes de la carte : petits papiers ecrits a la main */
+  .calque > div { position: absolute; left: 0; top: 0; will-change: transform; }
+  .calque span { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; }
+  .jalon span {
+    font: .82rem/1.2 var(--main); color: var(--encre); background: var(--papier);
+    padding: .1rem .45rem; border-radius: 2px; box-shadow: 1px 2px 0 rgba(0,0,0,.4); opacity: .7;
+  }
+  .jalon.atteint span { opacity: .95; }
+  .jalon.actuel span { opacity: 1; background: var(--laiton-clair); }
+  .repere span { font: .78rem/1.1 var(--serif); font-style: italic; color: var(--papier); text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+  .repere.mort span { color: #d9b6ae; }
+  .ici span {
+    font: 1rem/1.2 var(--serif); color: var(--encre); background: var(--laiton-clair);
+    padding: .15rem .6rem; border: 1px solid var(--encre); border-radius: 2px;
+  }
+
+  /* Colonne de droite */
+  aside { display: flex; flex-direction: column; gap: 1.4rem; }
+  .trophees h2 { margin: 0 0 .6rem; font-size: 1.25rem; font-weight: normal; color: var(--laiton-clair); }
+  .podium { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+  .podium li { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .figurine {
+    width: 4.2rem; height: 4.2rem; border-radius: 50%;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, var(--laiton-clair), var(--laiton) 60%, #8a6a2c);
+    color: var(--encre); font-size: 1.7rem;
+    box-shadow: 0 4px 0 #6d5122;
+  }
+  .podium .premier .figurine { width: 5rem; height: 5rem; font-size: 2rem; }
+  .podium .mort .figurine {
+    border-radius: 2.2rem 2.2rem .3rem .3rem; height: 4.6rem;
+    background: linear-gradient(#8f8a83, #5f5b56); color: #2a2622; box-shadow: 0 4px 0 #3e3a36;
+  }
+  .nom { margin-top: .5rem; font-size: 1.05rem; }
+  .nombre { font-size: .9rem; color: var(--laiton-clair); }
+  .mort .nombre::after { content: ", mort"; color: #d9b6ae; }
+  .marche {
+    width: 100%; margin-top: .5rem;
+    background: linear-gradient(var(--noyer-clair), #3a2618);
+    border-top: 2px solid var(--laiton);
+    display: grid; place-items: center; color: var(--laiton-clair); font-size: 1.2rem;
+  }
+  .premier .marche { height: 4.6rem; }
+  .deuxieme .marche { height: 3.2rem; }
+  .troisieme .marche { height: 2.2rem; }
+
+  nav { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .btn {
+    font: inherit; color: var(--papier); background: transparent; cursor: pointer;
+    border: 1px solid var(--laiton); border-radius: 3px; padding: .55rem .8rem; text-decoration: none; text-align: center;
+  }
+  .btn:hover { background: rgba(196,154,69,.15); }
+  .btn:focus-visible, .lancer:focus-visible { outline: 3px solid var(--laiton-clair); outline-offset: 3px; }
+
+  /* Le raccourci dore : plaque de laiton frappee */
+  .lancer {
+    margin-top: auto;
+    display: block; width: 100%; padding: 1.4rem 1rem 1.2rem;
+    font: 1.9rem/1.1 var(--serif); color: #2a1a08; text-decoration: none; text-align: center;
+    background: linear-gradient(180deg, #f6dc94 0%, #e2b650 45%, #b8862e 100%);
+    border: 2px solid #f8e7b0; border-radius: 4px;
+    box-shadow: 0 0 0 3px #7a5718, 0 8px 0 #5b3f10, 0 14px 24px rgba(0,0,0,.45);
+    cursor: pointer;
+  }
+  .lancer small { display: block; font-size: .95rem; font-style: italic; margin-top: .35rem; color: #4a300c; }
+  .lancer:hover { filter: brightness(1.06); }
+  .lancer:active { transform: translateY(4px); box-shadow: 0 0 0 3px #7a5718, 0 4px 0 #5b3f10, 0 8px 16px rgba(0,0,0,.45); }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    .table { min-height: 22rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Campagne de Brumelune <small>24 parties, 14 victoires</small></h1>
+  <p class="rang-texte">Rang actuel <strong id="rang"></strong></p>
+  <p class="bourse" aria-label="Argent de la boutique"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#e2b650" stroke="#7a5718" stroke-width="2"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#7a5718" stroke-width="1.5"/><path d="M16 11v10M12.5 14.5h7" stroke="#7a5718" stroke-width="1.6"/></svg><b id="argent"></b><span>pieces</span></p>
+</header>
+<main>
+  <section class="table" aria-label="Carte de la run">
+    <div class="scene" id="scene"></div>
+    <div class="calque" id="calque"></div>
+    <p class="legende"><i class="i-capture"></i>capture <i class="i-mort"></i>champion mort</p>
+  </section>
+  <aside>
+    <section class="trophees" aria-labelledby="t-trophees">
+      <h2 id="t-trophees">Les plus victorieux</h2>
+      <ol class="podium" id="podium"></ol>
+    </section>
+    <nav aria-label="Pages">
+      <a class="btn" href="#collection">Collection</a>
+      <a class="btn" href="#parametres">Parametres</a>
+    </nav>
+    <a class="lancer" href="#lancer">Lancer une partie<small>avec un champion de ta collection</small></a>
+  </aside>
+</main>
+
+<script src="../donnees-exemple.js"></script>
+<script type="module">
+  import { creerCarte, texteRang } from '../carte3d.js';
+  const D = window.NZL_EXEMPLE;
+  document.getElementById('rang').textContent = texteRang(D.rang) + ', ' + D.rang.lp + ' LP';
+  document.getElementById('argent').textContent = D.argent.toLocaleString('fr-FR');
+
+  // Podium : 2e, 1er, 3e
+  const top = D.champions.slice().sort((a, b) => b.victoires - a.victoires).slice(0, 3);
+  const places = [[1, 'deuxieme', '2'], [0, 'premier', '1'], [2, 'troisieme', '3']];
+  const ol = document.getElementById('podium');
+  for (const [i, classe, chiffre] of places) {
+    const c = top[i]; if (!c) continue;
+    const li = document.createElement('li');
+    li.className = classe + (c.vivant ? '' : ' mort');
+    li.innerHTML = '<span class="figurine" aria-hidden="true"></span><span class="nom"></span><span class="nombre"></span><span class="marche" aria-hidden="true"></span>';
+    li.querySelector('.figurine').textContent = c.nom[0];
+    li.querySelector('.nom').textContent = c.nom;
+    li.querySelector('.nombre').textContent = c.victoires + ' victoires';
+    li.querySelector('.marche').textContent = chiffre;
+    ol.appendChild(li);
+  }
+
+  creerCarte(document.getElementById('scene'), document.getElementById('calque'), D, {
+    camera: 'oblique', fov: 32, distance: 215, elevation: 0.86,
+    segments: [104, 126],
+    sol: ['#5f8f45', '#8aa35a', '#b59a5c', '#6e5a48', '#2f2724'],
+    roche: '#8a7a66', braise: '#c4471c',
+    contours: { couleur: '#2a1d12', pas: 2.2, force: 0.32 },
+    socle: { bas: -14, couleur: '#4a3220' },
+    chemin: { parcouru: '#f1e0b4', avenir: '#a08a66', largeur: 1.7 },
+    lumiere: { ciel: '#fff1d2', sol: '#3b4a2c', hemi: 1.25, soleil: '#ffe2b0', intensite: 2.1, lave: 1100 },
+    fumee: '#4a4440', opaciteFumee: 0.5,
+    pilier: '#3b2a1e', capture: '#3e9c7b', mort: '#6d6a66', ici: '#ffd36a',
+    texteIci: 'Tu es ici'
+  });
+</script>
+</body>
+</html>

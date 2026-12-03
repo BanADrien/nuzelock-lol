@@ -1,0 +1,28 @@
+@import url('../base.css');
+/* C. Ciel arcade : ile dans le ciel, nuages blancs, bonbons rose et jaune ; panneaux bleu clair, contours marine.
+   Menu en gros boutons au centre du haut. Carte : low-poly pastel lisse (sans pixelisation), pour comparer.
+   Titres et chiffres en Press Start 2P. */
+:root {
+  --fond: #d8efff; --texte: #14204a; --panneau: #d8efff; --voile: rgba(63, 169, 255, .45);
+  --accent: #ff5fa2; --accent-texte: #1b3a8c; --sur-accent: #ffffff; --focus: #ff5fa2;
+  --titre: 'Press Start 2P', monospace; --titre-taille: 28px; --rang-taille: 20px; --lancer-taille: 40px;
+  --cadre-img: url('assets/cadre.png'); --cadre-coupe: 12; --cadre-ep: 24px; --cadre-couleur: #ffffff;
+  --bouton-img: url('assets/bouton.png'); --bouton-coupe: 8; --bouton-ep: 16px; --bouton-couleur: #ffd93b; --sur-bouton: #14204a;
+  --pip-vide: #ffffff; --pip-plein: #ff5fa2; --ombre-texte: 2px 2px 0 #ffffff;
+}
+.haut { justify-content: space-between; }
+.menu { position: absolute; left: 50%; top: 1rem; transform: translateX(-50%); gap: .6rem; }
+.onglet { font-size: 22px; padding: .35rem 1rem; }
+.bourse { margin-left: 0; font-family: 'Press Start 2P', monospace; font-size: 22px; }
+.podium h2 { color: #14204a; }
+/* nuages : blancs, bosses en pixels au-dessus */
+.stele { position: relative; background: #ffffff; color: #14204a; margin-top: 16px; box-shadow: inset 0 -8px 0 #bfe3ff; }
+.stele::before { content: ''; position: absolute; left: 12px; right: 12px; top: -16px; height: 16px; background: #ffffff;
+  clip-path: polygon(0 100%, 0 50%, 15% 50%, 15% 0, 45% 0, 45% 50%, 55% 50%, 55% 25%, 85% 25%, 85% 50%, 100% 50%, 100% 100%); }
+.stele .place { color: #ff5fa2; font-size: 20px; }
+.portrait.tete { border: 4px solid #14204a; background: #3fa9ff; }
+.lancer { background: #ff5fa2; color: #ffffff; box-shadow: inset 0 8px 0 #ff9cc8, inset 0 -10px 0 #c23a78; text-shadow: 3px 3px 0 #14204a; }
+.lancer:hover { background: #ff74b0; }
+.lancer small { color: #14204a; text-shadow: none; }
+.alerte { background: #ffffff; border-color: #ff5fa2; }
+@media (max-width: 1300px) { .menu { position: static; transform: none; } }

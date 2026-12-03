@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuzlocke LoL : ascension</title>
+<style>
+  /* Direction B : ascension. Plein ecran, camera au ras du chemin, interface en fer forge et braise. */
+  :root {
+    --cendre: #1c1512;
+    --fumee: #3a2e28;
+    --braise: #ff7a2f;
+    --or: #f1c04a;
+    --os: #f2e9dc;
+    --gris: #a2968c;
+    --large: "Bahnschrift", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: var(--large); color: var(--os);
+    background: linear-gradient(180deg, #3b2a2a 0%, #7a4a35 38%, #c8794a 52%, #2a201c 53%, var(--cendre) 100%);
+  }
+  .scene, .calque { position: fixed; inset: 0; }
+  .calque { pointer-events: none; overflow: hidden; }
+  /* voile bas et haut pour lire l'interface sur la 3D */
+  .voile { position: fixed; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(28,21,18,.75) 0%, transparent 22%, transparent 62%, rgba(28,21,18,.9) 100%); }
+
+  .calque > div { position: absolute; left: 0; top: 0; will-change: transform; }
+  .calque span { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; }
+  .jalon span { font: 600 1rem/1 var(--large); font-stretch: condensed; color: var(--os); text-shadow: 0 2px 6px #000; opacity: .65; }
+  .jalon.atteint span { opacity: .9; }
+  .jalon.actuel span { color: var(--or); opacity: 1; }
+  .repere span { font: .85rem/1 var(--large); color: var(--os); background: rgba(28,21,18,.75); padding: .15rem .4rem; border-left: 3px solid #49c39a; }
+  .repere.mort span { border-left-color: var(--gris); color: var(--gris); }
+  .ici span { font: 700 1.15rem/1 var(--large); color: var(--cendre); background: var(--or); padding: .3rem .6rem; clip-path: polygon(0 0, 100% 0, 100% 80%, 55% 80%, 50% 100%, 45% 80%, 0 80%); padding-bottom: .6rem; }
+
+  /* Haut : rang en grand, navigation, bourse */
+  header {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: start;
+    padding: 1.4rem 2.2rem;
+  }
+  .rang { margin: 0; line-height: .9; }
+  .rang b { display: block; font-size: clamp(3rem, 7vw, 5.6rem); font-weight: 700; font-stretch: condensed; letter-spacing: -.01em; }
+  .rang span { font-size: 1.25rem; color: var(--or); }
+  .rang em { display: block; margin-top: .5rem; font-style: normal; font-size: 1rem; color: var(--gris); }
+  nav { display: flex; gap: .4rem; padding-top: .6rem; }
+  .onglet {
+    font: 600 1.05rem var(--large); color: var(--os); text-decoration: none;
+    padding: .5rem 1.1rem; background: rgba(28,21,18,.7); border: 1px solid var(--fumee);
+  }
+  .onglet:hover { border-color: var(--braise); }
+  .onglet:focus-visible, .lancer:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
+  .bourse { justify-self: end; margin: 0; display: flex; align-items: center; gap: .6rem; font-size: 2rem; font-weight: 700; font-stretch: condensed; color: var(--or); }
+  .bourse svg { width: 2.2rem; height: 2.2rem; }
+  .bourse span { font-size: 1rem; font-weight: 400; color: var(--gris); }
+
+  /* Bas : steles du podium a gauche, gros bouton a droite */
+  .bas { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; padding: 0 2.2rem 1.8rem; pointer-events: none; }
+  .bas > * { pointer-events: auto; }
+  .podium h2 { margin: 0 0 .5rem; font-size: 1.05rem; font-weight: 600; color: var(--gris); }
+  .steles { display: flex; align-items: flex-end; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+  .stele {
+    width: 7.2rem; padding: .8rem .6rem .7rem; text-align: center;
+    background: linear-gradient(180deg, #4a3a32, #2a201c);
+    border-top: 3px solid var(--or);
+    clip-path: polygon(12% 0, 88% 0, 100% 8%, 100% 100%, 0 100%, 0 8%);
+  }
+  .stele.p1 { height: 13rem; }
+  .stele.p2 { height: 10.5rem; border-top-color: #c9cfd6; }
+  .stele.p3 { height: 8.8rem; border-top-color: #c0835a; }
+  .stele .place { display: block; font-size: 2.4rem; font-weight: 700; font-stretch: condensed; line-height: 1; color: var(--or); }
+  .stele.p2 .place { color: #c9cfd6; } .stele.p3 .place { color: #c0835a; }
+  .stele .tete { display: grid; place-items: center; width: 3rem; height: 3rem; margin: .5rem auto .4rem; border-radius: 50%; background: var(--fumee); border: 2px solid var(--os); font-size: 1.4rem; font-weight: 700; }
+  .stele .nom { display: block; font-size: 1.15rem; font-weight: 600; }
+  .stele .nb { display: block; font-size: .95rem; color: var(--gris); }
+  /* champion mort : la stele devient tombe */
+  .stele.mort { background: linear-gradient(180deg, #5d5853, #34302d); clip-path: none; border-radius: 3.6rem 3.6rem 0 0; border-top: none; }
+  .stele.mort .tete { border-style: dashed; filter: grayscale(1); opacity: .7; }
+  .stele.mort .nb::after { content: " (mort)"; }
+
+  .lancer {
+    display: block; padding: 1.5rem 2.6rem 1.3rem; text-decoration: none; text-align: right;
+    font: 700 2.6rem/1 var(--large); font-stretch: condensed; color: #2b1606;
+    background: linear-gradient(180deg, #ffe08a, #f1c04a 50%, #c98b1e);
+    clip-path: polygon(6% 0, 100% 0, 100% 100%, 0 100%);
+    box-shadow: 0 0 40px rgba(255,140,40,.35);
+    cursor: pointer;
+  }
+  .lancer small { display: block; margin-top: .4rem; font-size: 1rem; font-weight: 600; color: #5a3410; }
+  .lancer:hover { filter: brightness(1.08); }
+  .lancer:active { transform: translateY(2px); }
+
+  .legende { position: fixed; right: 2.2rem; top: 50%; margin: 0; font-size: .9rem; color: var(--gris); text-align: right; }
+  .legende i { display: inline-block; width: .7rem; height: .7rem; margin: 0 .35rem 0 .9rem; vertical-align: 0; }
+  .i-capture { background: #49c39a; transform: rotate(45deg); }
+  .i-mort { background: var(--gris); border-radius: .35rem .35rem 0 0; }
+
+  @media (max-width: 820px) {
+    header { grid-template-columns: 1fr auto; }
+    nav { grid-column: 1 / -1; grid-row: 2; }
+    .bas { flex-direction: column; align-items: stretch; }
+    .stele { width: 5.6rem; }
+    .lancer { text-align: center; font-size: 2rem; }
+    .legende { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="scene" id="scene"></div>
+<div class="voile"></div>
+<div class="calque" id="calque"></div>
+
+<header>
+  <p class="rang"><b id="rang"></b><span id="lp"></span><em>Brumelune, 24 parties, 14 victoires</em></p>
+  <nav aria-label="Pages">
+    <a class="onglet" href="#collection">Collection</a>
+    <a class="onglet" href="#parametres">Parametres</a>
+  </nav>
+  <p class="bourse" aria-label="Argent de la boutique"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l11 6.5v13L16 29 5 22.5v-13z" fill="#f1c04a" stroke="#7a4a10" stroke-width="2"/><path d="M16 9l5.5 3.2v7.6L16 23l-5.5-3.2v-7.6z" fill="none" stroke="#7a4a10" stroke-width="1.6"/></svg><b id="argent"></b><span>pieces</span></p>
+</header>
+
+<p class="legende"><i class="i-capture"></i>capture<br><i class="i-mort"></i>champion mort</p>
+
+<div class="bas">
+  <section class="podium" aria-labelledby="t-podium">
+    <h2 id="t-podium">Plus de victoires</h2>
+    <ol class="steles" id="podium"></ol>
+  </section>
+  <a class="lancer" href="#lancer">Lancer une partie<small>le prochain pas vers le sommet</small></a>
+</div>
+
+<script src="../donnees-exemple.js"></script>
+<script type="module">
+  import { creerCarte, texteRang } from '../carte3d.js';
+  const D = window.NZL_EXEMPLE;
+  document.getElementById('rang').textContent = texteRang(D.rang);
+  document.getElementById('lp').textContent = D.rang.lp + ' LP';
+  document.getElementById('argent').textContent = D.argent.toLocaleString('fr-FR');
+
+  const top = D.champions.slice().sort((a, b) => b.victoires - a.victoires).slice(0, 3);
+  const ol = document.getElementById('podium');
+  [[1, 'p2'], [0, 'p1'], [2, 'p3']].forEach(([i, classe]) => {
+    const c = top[i]; if (!c) return;
+    const li = document.createElement('li');
+    li.className = 'stele ' + classe + (c.vivant ? '' : ' mort');
+    li.innerHTML = '<span class="place"></span><span class="tete" aria-hidden="true"></span><span class="nom"></span><span class="nb"></span>';
+    li.querySelector('.place').textContent = String(i + 1);
+    li.querySelector('.tete').textContent = c.nom[0];
+    li.querySelector('.nom').textContent = c.nom;
+    li.querySelector('.nb').textContent = c.victoires + ' victoires';
+    ol.appendChild(li);
+  });
+
+  creerCarte(document.getElementById('scene'), document.getElementById('calque'), D, {
+    camera: 'suivi', fov: 52,
+    segments: [110, 132],
+    sol: ['#4f8a3c', '#7d9a46', '#9c8446', '#5a4436', '#2a211e'],
+    roche: '#6f6156', braise: '#d2501e',
+    brouillard: { couleur: '#7a4a35', pres: 30, loin: 140 },
+    chemin: { parcouru: '#e9d2a2', avenir: '#8d7458', largeur: 1.9 },
+    lumiere: { ciel: '#ffc9a0', sol: '#2c2a22', hemi: 1.0, soleil: '#ffb27a', intensite: 2.4, lave: 1500 },
+    fumee: '#2e2622', opaciteFumee: 0.6, tailleBraises: 0.45,
+    pilier: '#2a201c', capture: '#49c39a', mort: '#8a847e', ici: '#f1c04a',
+    masquerAuDela: 120
+  });
+</script>
+</body>
+</html>

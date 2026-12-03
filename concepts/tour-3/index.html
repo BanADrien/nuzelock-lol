@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tour 3 - fantasy pixel colore</title>
+<style>
+  @font-face { font-family: 'Pixelify Sans'; src: url('/lib/polices/pixelify-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('/lib/polices/pixelify-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'Press Start 2P'; src: url('/lib/polices/press-start-2p-latin-400-normal.woff2') format('woff2'); }
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 1.5rem; padding: 2rem; background: #1b1430; color: #f4ecff; font: 20px/1.4 'Pixelify Sans', sans-serif; }
+  h1 { margin: 0; font: 26px/1.3 'Press Start 2P', monospace; color: #ffd93b; }
+  p { margin: 0; max-width: 60ch; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(14rem, 20rem)); gap: 1rem; }
+  a { display: block; height: 100%; padding: 1.1rem 1.2rem; color: inherit; text-decoration: none; border: 6px solid; }
+  a:hover { filter: brightness(1.15); }
+  a:focus-visible { outline: 4px solid #ffd93b; outline-offset: 3px; }
+  strong { display: block; margin-bottom: .4rem; font: 15px/1.4 'Press Start 2P', monospace; }
+  .a a { background: #fff3d1; color: #3a2412; border-color: #d9903d; } .a strong { color: #1f5e3b; }
+  .b a { background: #2a1745; border-color: #6b3fa0; } .b strong { color: #ffd23f; }
+  .c a { background: #d8efff; color: #14204a; border-color: #ffffff; } .c strong { color: #ff5fa2; }
+  @media (max-width: 800px) { ul { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>Tour 3 : fantasy pixel</h1>
+<p>Trois variantes du meme style pixel colore, sur l'accueil (comme avant) et la Boutique. Vraie carte, vrais portraits, donnees fictives : rien n'est sauvegarde.</p>
+<ul>
+  <li class="a"><a href="a/"><strong>A. Foret enchantee</strong>Bois de miel, mousse et champignons, parchemin creme. Carte verte en gros pixels.</a></li>
+  <li class="b"><a href="b/"><strong>B. Donjon colore</strong>Briques violettes, gemmes et torches. Menu en colonne, carte en tres gros pixels.</a></li>
+  <li class="c"><a href="c/"><strong>C. Ciel arcade</strong>Nuages, bonbons rose et jaune. Gros boutons au centre, carte pastel lisse.</a></li>
+</ul>
+</body>
+</html>

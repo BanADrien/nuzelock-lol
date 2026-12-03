@@ -1,0 +1,20 @@
+{
+  "_note": "Region de chaque champion pour le reroll. Modifiable a la main : deplacer un identifiant d'une liste a l'autre. Les identifiants sont ceux de Data Dragon. Un champion absent de toutes les listes ne peut pas etre rerolle. 'incertains' liste les champions dont la region est a verifier.",
+  "regions": {
+    "demacia": { "nom": "Demacia", "champions": ["Fiora", "Galio", "Garen", "JarvanIV", "Kayle", "Lucian", "Lux", "Morgana", "Poppy", "Quinn", "Shyvana", "Sona", "Sylas", "Vayne", "XinZhao"] },
+    "noxus": { "nom": "Noxus", "champions": ["Ambessa", "Annie", "Briar", "Cassiopeia", "Darius", "Draven", "Katarina", "Kled", "Leblanc", "Mel", "Mordekaiser", "Rell", "Riven", "Samira", "Sion", "Smolder", "Swain", "Talon", "Vladimir"] },
+    "ionia": { "nom": "Ionia", "champions": ["Ahri", "Akali", "Hwei", "Irelia", "Ivern", "Jhin", "Karma", "Kayn", "Kennen", "LeeSin", "Lillia", "MasterYi", "MonkeyKing", "Rakan", "Sett", "Shen", "Syndra", "Varus", "Xayah", "Yasuo", "Yone", "Yunara", "Zed"] },
+    "freljord": { "nom": "Freljord", "champions": ["Anivia", "Ashe", "Aurora", "Braum", "Gnar", "Gragas", "Lissandra", "Nunu", "Olaf", "Ornn", "Sejuani", "Trundle", "Tryndamere", "Udyr", "Volibear"] },
+    "piltover": { "nom": "Piltover", "champions": ["Caitlyn", "Camille", "Ezreal", "Heimerdinger", "Jayce", "Orianna", "Seraphine", "Vi"] },
+    "zaun": { "nom": "Zaun", "champions": ["Blitzcrank", "DrMundo", "Ekko", "Janna", "Jinx", "Renata", "Singed", "Twitch", "Urgot", "Viktor", "Warwick", "Zac", "Zeri", "Ziggs"] },
+    "shurima": { "nom": "Shurima", "champions": ["Akshan", "Amumu", "Azir", "KSante", "Naafiri", "Nasus", "Rammus", "Renekton", "Sivir", "Taliyah", "Xerath"] },
+    "targon": { "nom": "Targon", "champions": ["Aphelios", "AurelionSol", "Diana", "Leona", "Pantheon", "Soraka", "Taric", "Zoe"] },
+    "bilgewater": { "nom": "Bilgewater", "champions": ["Fizz", "Gangplank", "Graves", "Illaoi", "MissFortune", "Nami", "Nautilus", "Nilah", "Pyke", "TahmKench", "TwistedFate"] },
+    "iles": { "nom": "Iles obscures", "champions": ["Elise", "Gwen", "Hecarim", "Kalista", "Karthus", "Maokai", "Thresh", "Vex", "Viego", "Yorick"] },
+    "ixtal": { "nom": "Ixtal", "champions": ["Malphite", "Milio", "Neeko", "Nidalee", "Qiyana", "Rengar", "Skarner", "Zyra"] },
+    "bandle": { "nom": "Bandle", "champions": ["Corki", "Lulu", "Rumble", "Teemo", "Tristana", "Veigar", "Yuumi"] },
+    "neant": { "nom": "Neant", "champions": ["Belveth", "Chogath", "Kaisa", "Kassadin", "Khazix", "KogMaw", "Malzahar", "RekSai", "Velkoz"] },
+    "sans": { "nom": "Sans region", "champions": ["Aatrox", "Alistar", "Bard", "Brand", "Evelynn", "Fiddlesticks", "Jax", "Kindred", "Locke", "Nocturne", "Ryze", "Senna", "Shaco", "Zaahen", "Zilean"] }
+  },
+  "incertains": ["Alistar", "Annie", "Bard", "Elise", "Ivern", "Locke", "Nami", "Senna", "Smolder", "Yunara", "Zaahen", "Zyra"]
+}

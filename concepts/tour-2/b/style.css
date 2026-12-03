@@ -1,0 +1,197 @@
+/* Direction B - Glacier runique : pierre bleue de nuit, glace taillee, runes qui s'allument.
+   Le geste fort : tout est taille en facettes (pas un coin arrondi), et les panneaux se cristallisent. */
+@import url('../base.css');
+
+:root {
+  --abysse: #0e1f33; --nuit: #08131f; --glace: #4fd1d9; --glace-pale: #a9eef2; --givre: #e8f6f8; --argent: #b9c4cc;
+  --or: #f0b24a; --or-fonce: #a86a17; --focus: #a9eef2;
+  --titre: 'Constantia', 'Sitka Heading', 'Cambria', Georgia, serif;
+  --texte: 'Candara', 'Segoe UI', sans-serif;
+  --facette: polygon(.9rem 0, calc(100% - .9rem) 0, 100% .9rem, 100% calc(100% - .9rem), calc(100% - .9rem) 100%, .9rem 100%, 0 calc(100% - .9rem), 0 .9rem);
+}
+body { font: 17px/1.45 var(--texte); color: var(--givre); background: var(--nuit); }
+.voile-carte { background: linear-gradient(180deg, rgba(8,19,31,.55), rgba(8,19,31,.88)); backdrop-filter: saturate(.6); }
+
+.pierre, .panneau, .fiche, .article, .objet, .tuile, .hud .joueur-texte, .bourse, .solde {
+  background-color: var(--abysse);
+  background-image: url('assets/fond.png'), linear-gradient(160deg, rgba(79,209,217,.08), transparent 40%);
+  background-size: 360px, auto;
+}
+
+/* --- HUD : une arche au centre, rail de cristaux a gauche ---------------------------- */
+.hud { top: 0; left: 0; right: 0; height: 0; }
+.joueur { position: fixed; top: .9rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; }
+.icone-joueur { display: grid; place-items: center; width: 4.4rem; height: 4.4rem; margin-right: -1.4rem; z-index: 1; font: italic 700 2rem/1 var(--titre); color: var(--nuit);
+  background: linear-gradient(135deg, var(--givre), var(--glace) 50%, #1f7f8a); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  filter: drop-shadow(0 0 10px rgba(79,209,217,.6)); }
+.joueur-texte { padding: .55rem 1.6rem .6rem 2.2rem; text-align: center; clip-path: var(--facette); box-shadow: inset 0 0 0 2px rgba(169,238,242,.35); }
+.pseudo { margin: 0; font: italic 700 1.35rem/1.1 var(--titre); color: var(--givre); }
+.pseudo .tag { margin-left: .15rem; font: 400 .95rem var(--texte); font-style: normal; color: var(--argent); opacity: .75; }
+.rang { margin: .1rem 0 0; font: 700 1.05rem var(--titre); color: var(--glace-pale); }
+.rang .lp { margin-left: .5rem; color: var(--or); font-family: var(--texte); }
+.run { margin: .1rem 0 0; font-size: .85rem; color: var(--argent); }
+
+.menu { position: fixed; left: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: .9rem; }
+.onglet-menu { position: relative; width: 10.5rem; padding: .9rem 1rem .9rem 1.2rem; border: 0; text-align: left;
+  font: italic 700 1.3rem/1 var(--titre); color: var(--givre);
+  background: linear-gradient(90deg, rgba(14,31,51,.95), rgba(30,70,95,.92));
+  clip-path: polygon(0 0, calc(100% - 1.4rem) 0, 100% 50%, calc(100% - 1.4rem) 100%, 0 100%);
+  transform: translateX(-1.6rem); transition: transform .25s cubic-bezier(.2, 1.4, .4, 1), background .2s; }
+.onglet-menu::before { content: ''; position: absolute; left: 1.9rem; bottom: .35rem; width: 0; height: 2px; background: var(--glace); box-shadow: 0 0 8px var(--glace); transition: width .3s; }
+.onglet-menu span { margin-left: 1rem; }
+.onglet-menu:hover { transform: translateX(-.4rem); }
+.onglet-menu:hover::before { width: 5rem; }
+.onglet-menu[aria-current="page"] { transform: translateX(0); background: linear-gradient(90deg, #12405a, #2a8c99); }
+.onglet-menu[aria-current="page"]::before { width: 6.5rem; }
+
+.bourse { position: fixed; top: 1.1rem; right: 1.2rem; display: flex; align-items: center; gap: .5rem; margin: 0; padding: .55rem 1.2rem .55rem .8rem; clip-path: var(--facette); box-shadow: inset 0 0 0 2px rgba(240,178,74,.45); }
+.bourse b { font: 700 1.6rem/1 var(--titre); color: var(--or); }
+.ico-piece { width: 2rem; height: 2rem; object-fit: contain; }
+.repli-piece { display: inline-block; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: linear-gradient(135deg, #ffe6a8, var(--or) 50%, var(--or-fonce)); }
+
+/* --- Podium : trois eclats de glace -------------------------------------------------- */
+.podium { left: 50%; bottom: 0; transform: translateX(-60%); }
+.podium-titre { margin: 0 0 .5rem; text-align: center; font: italic 700 1rem var(--titre); color: var(--glace-pale); text-shadow: 0 0 8px rgba(79,209,217,.6); }
+.steles { display: flex; align-items: flex-end; gap: .2rem; }
+.stele { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 7.2rem; padding: 0 .3rem 1rem; text-align: center;
+  background: linear-gradient(180deg, rgba(169,238,242,.55), rgba(79,209,217,.18) 40%, rgba(14,31,51,.9));
+  clip-path: polygon(50% 0, 100% 22%, 92% 100%, 8% 100%, 0 22%); }
+.stele.p1 { order: 2; height: 13rem; } .stele.p2 { order: 1; height: 10.4rem; } .stele.p3 { order: 3; height: 9rem; }
+.stele .place { font: italic 700 2rem/1 var(--titre); color: var(--givre); }
+.stele .nom { margin-top: .3rem; font: 700 1rem var(--titre); }
+.stele .nb { font-size: .85rem; color: var(--glace-pale); }
+
+.medaillon { display: inline-grid; place-items: center; flex: none; font: italic 700 1.1rem/1 var(--titre); color: var(--givre);
+  background: linear-gradient(145deg, #2c6f86, var(--abysse) 70%); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  box-shadow: inset 0 0 0 3px var(--glace); }
+.medaillon.moyen { width: 3.4rem; height: 3rem; margin-top: .3rem; }
+.medaillon.grand { width: 5.2rem; height: 4.5rem; font-size: 1.6rem; }
+.medaillon.geant { width: 8rem; height: 7rem; font-size: 2.6rem; }
+.medaillon.mort { background: linear-gradient(145deg, #4b5560, #1d242b 70%); color: var(--argent); }
+
+/* --- LANCER : lingot d'or taille ------------------------------------------------------- */
+.lancer { min-width: 23rem; padding: 1.5rem 2.2rem 1.2rem 6.6rem; border: 0; text-align: right; color: #2a1704;
+  background: linear-gradient(160deg, #fff0c4 0%, var(--or) 38%, #d48b26 62%, var(--or-fonce) 100%);
+  clip-path: polygon(4.4rem 0, 100% 0, 100% 100%, 0 100%); transition: filter .2s; overflow: hidden; }
+.lancer::after { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; transform: skewX(-25deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: reflet 5s 1.5s ease-in-out infinite; }
+@keyframes reflet { 0%, 70% { left: -40%; } 100% { left: 120%; } }
+.lancer-texte { display: block; font: italic 700 3.7rem/1 var(--titre); letter-spacing: .05em; }
+.lancer small { display: block; margin-top: .3rem; font: 700 1rem var(--texte); color: #5a3410; }
+.lancer:hover { filter: brightness(1.1) drop-shadow(0 0 12px rgba(240,178,74,.6)); }
+
+/* --- Panneau : tablette qui se cristallise -------------------------------------------- */
+.panneau { left: 12rem; right: 3rem; top: 7.2rem; bottom: 1.4rem; clip-path: var(--facette);
+  border: 22px solid transparent; border-image: url('assets/cadre.png') 10% stretch; background-clip: padding-box; }
+.panneau.entre { animation: cristal .55s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes cristal { from { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%); filter: brightness(2.2) blur(4px); } 60% { filter: brightness(1.3) blur(0); } }
+.panneau-tete { display: flex; align-items: center; justify-content: space-between; padding: .5rem 1.2rem .7rem; border-bottom: 1px solid rgba(169,238,242,.3); }
+.panneau-tete h1 { margin: 0; font: italic 700 2.8rem/1 var(--titre); color: var(--givre); text-shadow: 0 0 18px rgba(79,209,217,.5); }
+.fermer { width: 2.6rem; height: 2.6rem; border: 0; background: rgba(79,209,217,.15); color: var(--givre); font-size: 1.6rem; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); transition: background .15s; }
+.fermer:hover { background: rgba(79,209,217,.4); }
+.panneau-corps { padding: 1rem 1.2rem; }
+
+.solde { display: flex; align-items: center; gap: 1rem; margin-bottom: .6rem; padding: .8rem 1.4rem; clip-path: var(--facette); box-shadow: inset 0 0 0 2px rgba(240,178,74,.5); }
+.solde-libelle { font: italic 700 1.2rem var(--titre); color: var(--argent); }
+.solde-montant { display: flex; align-items: center; gap: .6rem; margin-left: auto; }
+.solde-montant b { font: 700 2.8rem/1 var(--titre); color: var(--or); text-shadow: 0 0 14px rgba(240,178,74,.45); }
+.solde-montant .ico-piece { width: 3rem; height: 3rem; }
+.consigne, .note { margin: .4rem 0 .9rem; color: var(--argent); }
+
+/* Boutique : tablettes runiques en colonne, l'icone grande a gauche */
+.etal { display: grid; gap: .7rem; }
+.article { display: grid; grid-template-columns: 4.6rem 1fr auto; grid-template-rows: auto auto; align-items: center; gap: .1rem 1.1rem; padding: .8rem 1.2rem; clip-path: var(--facette); box-shadow: inset 0 0 0 1px rgba(169,238,242,.25); }
+.article-icone { grid-row: span 2; display: grid; place-items: center; width: 4.6rem; height: 4.6rem; background: radial-gradient(circle, rgba(79,209,217,.35), transparent 70%); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.glyphe { width: 2.3rem; height: 2.3rem; fill: none; stroke: var(--glace-pale); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px var(--glace)); }
+.article h3 { margin: 0; font: italic 700 1.3rem/1.1 var(--titre); }
+.niveaux { display: flex; gap: .35rem; grid-column: 3; grid-row: 1; justify-self: end; }
+.niveaux i { width: .75rem; height: .75rem; transform: rotate(45deg); border: 1px solid var(--glace); }
+.niveaux i.plein { background: var(--glace); box-shadow: 0 0 8px var(--glace); }
+.article-effet { margin: 0; color: var(--argent); grid-column: 2; }
+.acheter { grid-column: 3; grid-row: 2; justify-self: end; }
+.article-max { grid-column: 3; grid-row: 2; margin: 0; color: var(--glace-pale); font-style: italic; }
+.acheter, .utiliser, .action, .fermer-fiche { display: inline-flex; align-items: center; gap: .35rem; padding: .55rem 1.1rem; border: 0;
+  font: 700 1rem var(--texte); color: #2a1704; background: linear-gradient(160deg, #ffe7a8, var(--or) 50%, #c98222); clip-path: var(--facette); --facette: polygon(.5rem 0, calc(100% - .5rem) 0, 100% .5rem, 100% calc(100% - .5rem), calc(100% - .5rem) 100%, .5rem 100%, 0 calc(100% - .5rem), 0 .5rem); transition: filter .15s, transform .1s; }
+.acheter .ico-piece { width: 1.3rem; height: 1.3rem; }
+.acheter:not([disabled]):hover, .utiliser:hover, .action:not([disabled]):hover, .fermer-fiche:hover { filter: brightness(1.12) drop-shadow(0 0 8px rgba(240,178,74,.6)); }
+.acheter:not([disabled]):active, .utiliser:active, .action:not([disabled]):active { transform: scale(.96); }
+.acheter[disabled], .action[disabled] { background: #2b3a4a; color: var(--argent); }
+.article.achete { animation: givre .6s ease-out; }
+@keyframes givre { 0% { box-shadow: inset 0 0 0 2px var(--glace), inset 0 0 40px rgba(79,209,217,.7); } }
+
+/* Collection : eclats hexagonaux */
+.onglets { display: flex; gap: .2rem; margin-bottom: 1.2rem; border-bottom: 1px solid rgba(169,238,242,.3); }
+.onglet { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1.2rem; border: 0; background: transparent; color: var(--argent); font: italic 700 1.2rem var(--titre); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.onglet:hover { color: var(--givre); }
+.onglet[aria-selected="true"] { color: var(--givre); border-bottom-color: var(--glace); text-shadow: 0 0 10px rgba(79,209,217,.6); }
+.compte { font: 700 .85rem var(--texte); color: var(--glace); }
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1rem .6rem; }
+.grille li:nth-child(even) { transform: translateY(2.2rem); }
+.grille { padding-bottom: 2.4rem; }
+.tuile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; width: 100%; aspect-ratio: 1 / 1.08; border: 0; padding: .6rem;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); box-shadow: inset 0 0 0 2px rgba(79,209,217,.5);
+  animation: forme .5s calc(var(--i) * 60ms) cubic-bezier(.2, .9, .3, 1) both; transition: filter .2s; }
+@keyframes forme { from { opacity: 0; filter: brightness(3) blur(3px); transform: scale(.85); } }
+.tuile:hover { filter: brightness(1.25) drop-shadow(0 0 10px rgba(79,209,217,.6)); }
+.tuile.mort { box-shadow: inset 0 0 0 2px rgba(185,196,204,.3); filter: saturate(.3); }
+.tuile .medaillon.grand { width: 3.8rem; height: 3.3rem; font-size: 1.3rem; }
+.tuile-nom { font: italic 700 1.1rem var(--titre); }
+.tuile-info { font-size: .8rem; color: var(--argent); }
+.fatigue { display: inline-flex; gap: .25rem; }
+.fatigue i { width: .55rem; height: .55rem; transform: rotate(45deg); border: 1px solid var(--glace-pale); }
+.fatigue i.pris { background: var(--or); border-color: var(--or); }
+
+.sac { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: .9rem; }
+.objet { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: .3rem 1rem; padding: 1rem 1.1rem; clip-path: var(--facette); animation: forme .45s calc(var(--i) * 60ms) both; }
+.objet.r-commun { box-shadow: inset 0 0 0 2px rgba(185,196,204,.45); } .objet.r-rare { box-shadow: inset 0 0 0 2px #4f9de0; } .objet.r-epique { box-shadow: inset 0 0 0 2px #c07ae0; } .objet.r-legendaire { box-shadow: inset 0 0 0 2px var(--or), inset 0 0 30px rgba(240,178,74,.18); }
+.objet-image { display: grid; place-items: center; width: 4.8rem; height: 4.8rem; background: radial-gradient(circle, rgba(79,209,217,.25), transparent 70%); }
+.ico-objet { width: 4.4rem; height: 4.4rem; object-fit: contain; filter: drop-shadow(0 0 6px rgba(79,209,217,.4)); }
+.repli-objet { display: block; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff2c2, var(--or) 55%, var(--or-fonce)); }
+.objet h3 { margin: 0; font: italic 700 1.25rem var(--titre); }
+.qte { margin-left: .5rem; font: 700 1rem var(--texte); color: var(--glace); font-style: normal; }
+.objet-rarete { margin: 0; font-size: .9rem; font-weight: 700; }
+.r-commun .objet-rarete { color: var(--argent); } .r-rare .objet-rarete { color: #7fbdf0; } .r-epique .objet-rarete { color: #d6a3ee; } .r-legendaire .objet-rarete { color: var(--or); }
+.objet-effet, .objet-moment { margin: .15rem 0 0; font-size: .95rem; }
+.objet-moment { color: var(--argent); }
+.utiliser { grid-column: 1 / -1; justify-self: end; }
+
+/* Fiche */
+.fiche { color: var(--givre); clip-path: var(--facette); box-shadow: inset 0 0 0 2px rgba(169,238,242,.4); }
+.fiche[open] { animation: cristal-fiche .45s cubic-bezier(.2, .9, .3, 1); }
+@keyframes cristal-fiche { from { opacity: 0; filter: brightness(2.5) blur(4px); transform: scale(.94); } }
+.fiche::backdrop { background: rgba(8,19,31,.75); backdrop-filter: blur(2px); }
+.fiche form { padding: 1.6rem 1.8rem; }
+.fiche-tete { display: flex; gap: 1.4rem; align-items: center; }
+.fiche h2 { margin: 0; font: italic 700 2.6rem/1 var(--titre); text-shadow: 0 0 16px rgba(79,209,217,.5); }
+.fiche-titre { margin: .2rem 0; color: var(--argent); font-style: italic; }
+.fiche-region { margin: 0 0 .3rem; color: var(--glace-pale); font-weight: 700; }
+.fiche-fatigue { display: flex; gap: .6rem; align-items: center; font-size: .9rem; color: var(--argent); }
+.fiche-mort { margin: 0; color: var(--argent); font-style: italic; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1.3rem 0; }
+.stats div { padding: .5rem; text-align: center; background: rgba(79,209,217,.08); box-shadow: inset 0 -2px 0 var(--glace); }
+.stats dt { font-size: .8rem; color: var(--argent); } .stats dd { margin: 0; font: 700 1.6rem var(--titre); }
+.fiche h3 { margin: 0 0 .5rem; font: italic 700 1.15rem var(--titre); color: var(--glace-pale); }
+.styles { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1.1rem; }
+.style { padding: .25rem .8rem; background: rgba(79,209,217,.18); box-shadow: inset 0 0 0 1px var(--glace); font-weight: 700; }
+.style.perdu { background: transparent; color: #6f7c86; box-shadow: inset 0 0 0 1px #3c4a56; text-decoration: line-through; }
+.fiche-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.raison { font-size: .9rem; color: var(--argent); }
+.fiche-pied { display: flex; justify-content: flex-end; margin-top: 1.3rem; }
+.fermer-fiche { background: rgba(79,209,217,.2); color: var(--givre); }
+
+.carte-num { padding: .1rem .55rem; font: italic 700 .9rem var(--titre); color: var(--givre); background: rgba(8,19,31,.8); box-shadow: inset 0 0 0 1px var(--glace); }
+.carte-num.atteint { color: #2a1704; background: var(--or); }
+.alerte { padding: .75rem 1.4rem; color: var(--givre); background: rgba(14,31,51,.95); clip-path: var(--facette); box-shadow: inset 0 0 0 2px var(--glace); font-weight: 700; }
+.alerte.entre { animation: cristal-fiche .35s ease-out; }
+.eclat::before, .eclat::after { content: ''; position: absolute; left: -2px; top: -16px; width: 4px; height: 32px; background: var(--glace-pale); box-shadow: 0 0 10px var(--glace); animation: etoile .5s ease-out forwards; }
+.eclat::after { transform: rotate(90deg); }
+@keyframes etoile { from { opacity: 1; scale: .2; } to { opacity: 0; scale: 1.5; rotate: 45deg; } }
+
+@media (max-width: 900px) {
+  .menu { top: auto; bottom: 6rem; transform: none; }
+  .panneau { left: .5rem; right: .5rem; }
+  .podium { display: none; }
+  .joueur { left: 1rem; transform: none; }
+  .lancer { min-width: 0; left: 0; clip-path: none; text-align: center; padding: 1rem; }
+}
+
+:root { --lueur-coffre: #4fd1d9; }

@@ -1,0 +1,24 @@
+@import url('../base.css');
+/* A. Foret enchantee : bois de miel, mousse, champignons ; parchemin creme dans les panneaux.
+   Carte : low-poly vert vif, rendu pixelise x3. Une seule police (Pixelify Sans). */
+:root {
+  --fond: #1f5e3b; --texte: #3a2412; --panneau: #fff3d1; --voile: rgba(16, 52, 30, .55);
+  --accent: #5cc650; --accent-texte: #1f5e3b; --sur-accent: #10301c; --focus: #ffcc33;
+  --titre: 'Pixelify Sans', sans-serif; --titre-taille: 40px; --rang-taille: 30px; --lancer-taille: 64px;
+  --cadre-img: url('assets/cadre.png'); --cadre-coupe: 12; --cadre-ep: 24px; --cadre-couleur: #d9903d;
+  --bouton-img: url('assets/bouton.png'); --bouton-coupe: 8; --bouton-ep: 16px; --bouton-couleur: #5cc650; --sur-bouton: #10301c;
+  --pip-vide: #e6d6ad; --pip-plein: #e8433a; --ombre-texte: 2px 2px 0 #10301c;
+}
+.rang { font-weight: 700; }
+.panneau-tete h2 { font-weight: 700; }
+.podium h2 { color: #fff3d1; }
+/* souches d'arbre : bois, anneau de mousse en haut, pas de survol (non cliquables) */
+.stele { background: #b8742f; color: #fff3d1; box-shadow: inset 0 8px 0 #5cc650, inset 0 12px 0 #3f9a3a, inset -6px 0 0 #8a5222, inset 6px 0 0 #d9903d; padding-top: 1rem; }
+.stele .place { color: #ffcc33; text-shadow: 2px 2px 0 #5a3418; }
+.portrait.tete { border: 4px solid #5a3418; background: #3f9a3a; }
+.lancer { background: #e8433a; color: #fff3d1; box-shadow: inset 0 6px 0 #ff7a6a, inset 0 -8px 0 #a82a22; }
+.lancer small { color: #ffe9b0; }
+.lancer:hover { background: #f05a4a; }
+.alerte { background: #fff3d1; color: #3a2412; border-color: #d9903d; }
+.carte-num { background: #fff3d1; color: #3a2412; }
+.carte-num.atteint { background: #ffcc33; }

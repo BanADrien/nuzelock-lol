@@ -1,0 +1,436 @@
+/* Forge d'obsidienne : habillage de tout ce qui n'est pas l'accueil (pages, scenes, fiches, dialogues).
+   Fer martele, verre volcanique, coutures de lave. Les plaques tombent et s'enclenchent.
+   L'accueil (carte, haut, podium, LANCER) garde style.css. Images : /assets/obsidienne/ (Codex). */
+/* Passe lumiere (decembre) : meme forge, vue a la lueur du metal en fusion. Basalte brun chaud au lieu du noir,
+   lueur de lave en bas des plaques, textes plus doux, illustrations des champions (splash arts Data Dragon). */
+:root {
+  --obs: #2e201b; --basalte: #402b24; --fer: #76594c; --fer-clair: #9a7b6d; --lave: #ff8a3d; --fusion: #ffcf5c;
+  --cendre-gris: #d8c5b3; --os-clair: #fff3e4;
+  --jade: #62d6a8; --cendre-bleue: #aab5c6;
+  --surface: rgba(104,70,55,.5); --surface-claire: rgba(130,88,68,.5); --trait: rgba(255,214,170,.18);
+  --fond-forge: url('/assets/obsidienne/fond.png');
+  --plaque: linear-gradient(180deg, #96766a, #7a5d50 45%, #573f35);
+  --lueur-plaque: radial-gradient(120% 55% at 50% 112%, rgba(255,128,48,.34), transparent 65%), radial-gradient(70% 40% at 12% -6%, rgba(255,207,92,.16), transparent 70%);
+}
+
+/* --- Plaques : panneau, scene, fiche, dialogue ----------------------------------------- */
+.panneau, .scene-contenu, .fiche, .question {
+  color: var(--os-clair);
+  background-color: var(--basalte);
+  background-image: var(--lueur-plaque), linear-gradient(180deg, rgba(92,62,50,.88), rgba(60,40,33,.9)), var(--fond-forge);
+  background-size: auto, auto, auto, 320px;
+  border: 30px solid var(--fer); border-image: url('/assets/obsidienne/cadre.png') 11% stretch;
+  background-clip: padding-box;
+  box-shadow: 0 24px 70px rgba(30,10,0,.55), inset 0 0 60px rgba(255,138,61,.12);
+}
+.panneau {
+  left: 50%; right: auto; top: .8rem; bottom: .8rem; width: min(68rem, 96vw); transform: translateX(-50%);
+}
+.panneau.vue-starter, .panneau.vue-fin, .panneau.vue-chargement { left: 50%; width: min(68rem, 96vw); border-left: 30px solid var(--fer); background-color: var(--basalte); }
+.panneau.entre { animation: chute .42s cubic-bezier(.5, 0, .7, 1) both, choc .3s .42s ease-out; }
+@keyframes chute { from { transform: translateX(-50%) translateY(-110vh); } }
+@keyframes choc { 30% { transform: translateX(-50%) translateY(6px); } 60% { transform: translateX(-50%) translateY(-2px); } }
+
+.panneau-tete { padding: .6rem 1.4rem .9rem; background: linear-gradient(180deg, #553a30 80%, rgba(85,58,48,0)); box-shadow: 0 2px 0 rgba(255,122,31,.55); }
+.panneau-tete h2 { font-size: 3rem; font-weight: 800; letter-spacing: .01em; color: var(--os-clair); }
+.panneau-corps { max-width: none; padding: 1.2rem 1.4rem 2rem; }
+.consigne { font-size: 1.15rem; color: var(--os-clair); }
+.note, .detail, .carte-info, .fiche-titre, .fiche-origine, .restants { color: var(--cendre-gris); }
+.panneau h3, .scene-contenu h3, .fiche h3 { color: var(--fusion); font-weight: 700; }
+
+/* scenes de fin de partie et dialogues */
+.scene { background: radial-gradient(circle at 50% 55%, rgba(120,48,18,.5), rgba(26,13,9,.86) 72%); }
+.scene-contenu { border-top: 30px solid var(--fer); }
+.scene-contenu.entre { animation: frappe .32s cubic-bezier(.5, 0, .7, 1) both, choc-plaque .25s .32s; }
+.scene-contenu h2 { font-size: 3rem; font-weight: 800; color: var(--os-clair); }
+.mort-scene h2 { color: var(--cendre-gris); }
+.fiche, .question { max-width: min(46rem, 94vw); }
+.fiche[open], .question[open] { animation: frappe .3s cubic-bezier(.5, 0, .7, 1), choc-plaque .25s .3s; }
+.fiche::backdrop, .question::backdrop { background: radial-gradient(circle at 50% 50%, rgba(110,44,16,.45), rgba(26,13,9,.82) 75%); }
+.question h2 { font-size: 2rem; font-weight: 800; }
+.question-image { display: grid; place-items: center; margin-bottom: .4rem; }
+@keyframes frappe { from { opacity: 0; transform: translateY(-28px); } }
+@keyframes choc-plaque { 40% { transform: translateY(4px); } }
+
+/* --- Boutons : plaques de fer, l'action principale en fusion ---------------------------- */
+.panneau .btn, .scene .btn, .fiche .btn, .question .btn, .retour {
+  padding: .7rem 1.3rem; border: 0; font-size: 1.08rem; font-weight: 700; font-stretch: condensed; color: var(--os-clair);
+  background: var(--plaque); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -2px 0 rgba(0,0,0,.5), 0 3px 0 rgba(30,14,8,.55);
+  transition: filter .12s, transform .08s;
+}
+.panneau .btn:hover:not(:disabled), .scene .btn:hover:not(:disabled), .fiche .btn:hover:not(:disabled), .question .btn:hover:not(:disabled), .retour:hover { filter: brightness(1.18); border-color: transparent; }
+.panneau .btn:active:not(:disabled), .scene .btn:active:not(:disabled), .fiche .btn:active:not(:disabled), .question .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
+.panneau .btn.principal, .scene .btn.principal, .fiche .btn.principal, .question .btn.principal {
+  color: #2b1204; background: linear-gradient(180deg, #fff1b8, var(--fusion) 30%, var(--lave) 90%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.5), 0 3px 0 #7a2c06;
+}
+.panneau .btn.discret, .scene .btn.discret, .fiche .btn.discret, .question .btn.discret { background: rgba(74,48,38,.6); box-shadow: inset 0 0 0 2px var(--fer); }
+.panneau .btn.actif { color: var(--obs); background: linear-gradient(180deg, var(--fusion), var(--lave)); box-shadow: 0 3px 0 #7a2c06; }
+.panneau .btn.danger, .fiche .btn.danger { color: #ffb0a2; background: rgba(74,48,38,.6); box-shadow: inset 0 0 0 2px #a8362a; }
+.panneau .btn.grand, .scene .btn.grand { padding: 1rem 2rem; font-size: 1.4rem; }
+.panneau .btn.victoire { color: #0d2a1e; background: linear-gradient(180deg, #a6f0c8, #3fbf8a); box-shadow: 0 3px 0 #145a3c; font-size: 1.35rem; padding: 1rem 2.2rem; }
+.panneau .btn.defaite { color: #fff; background: linear-gradient(180deg, #e0604a, #8e2a1e); box-shadow: 0 3px 0 #4a120c; font-size: 1.35rem; padding: 1rem 2.2rem; }
+.panneau .btn:disabled, .scene .btn:disabled, .fiche .btn:disabled, .question .btn:disabled { color: var(--cendre-gris); background: rgba(40,26,21,.45); box-shadow: inset 0 0 0 1px var(--fer); opacity: 1; filter: none; }
+.continuer { min-width: 12rem; }
+
+.panneau input, .panneau select, .question input, .question select, .scene input {
+  padding: .55rem .7rem; color: var(--os-clair); background: var(--obs); border: 0; box-shadow: inset 0 2px 5px rgba(0,0,0,.45), 0 0 0 2px var(--fer);
+}
+.panneau input:focus, .panneau select:focus, .question input:focus { box-shadow: inset 0 2px 5px rgba(0,0,0,.45), 0 0 0 2px var(--lave); }
+.pm { color: var(--os-clair); background: var(--plaque); border: 0; box-shadow: 0 2px 0 rgba(30,14,8,.55); }
+
+/* --- Cartes et blocs : fer encastre --------------------------------------------------- */
+.carte-champion, .membre, .starter-carte, .carte-capture, .amelioration, .objet, .bloc, .proposition, .stats div, fieldset, .fenetre, .annonce-fin {
+  background: var(--surface); border: 0; box-shadow: inset 0 0 0 2px var(--fer), 0 3px 0 rgba(30,14,8,.45);
+}
+button.carte-champion, button.membre, .starter-carte, .carte-capture { transition: box-shadow .15s, transform .1s; }
+button.carte-champion:hover:not(:disabled), button.membre:hover, .starter-carte:hover, .carte-capture:hover {
+  border: 0; box-shadow: inset 0 0 0 2px var(--lave), 0 0 18px rgba(255,122,31,.35), 0 3px 0 rgba(30,14,8,.45);
+}
+button.carte-champion:active:not(:disabled), button.membre:active, .starter-carte:active, .carte-capture:active { transform: translateY(2px); }
+.carte-champion.choisi { box-shadow: inset 0 0 0 3px var(--fusion), 0 0 22px rgba(255,194,74,.35); }
+.carte-nom, .membre-nom, .starter-nom { font-weight: 800; font-stretch: condensed; }
+.carte-champion .carte-nom { font-size: 1.15rem; }
+.membre.vide { box-shadow: inset 0 0 0 2px var(--trait); background: rgba(74,48,38,.35); }
+.membre-creux { border: 2px dashed var(--fer-clair); }
+/* les cartes tombent une a une, seulement quand la page ou la scene arrive (pas a chaque mise a jour) */
+.entre .grille > li, .entre .equipe-grille > li, .entre .starters > li, .entre .cartes-capture > li, .entre .boutique > li, .entre .sac-liste > li { animation: frappe .3s cubic-bezier(.5, 0, .7, 1) both; }
+.entre .grille > li:nth-child(n+2), .entre .boutique > li:nth-child(n+2) { animation-delay: 40ms; }
+.entre .grille > li:nth-child(n+4), .entre .boutique > li:nth-child(n+4) { animation-delay: 80ms; }
+.entre .grille > li:nth-child(n+7), .entre .boutique > li:nth-child(n+7) { animation-delay: 120ms; }
+.portrait { background: var(--obs); border-color: var(--fer-clair); }
+.fatigue i { background: rgba(30,18,14,.45); }
+.fatigue i.plein { background: var(--lave); box-shadow: 0 0 6px var(--lave); }
+
+/* starters : grosses cartes, role en braise */
+.starter-carte { padding: 1.6rem 1rem; }
+.starter-role { color: var(--lave); font-weight: 700; }
+.starter-prendre { color: var(--fusion); font-weight: 800; font-size: 1.15rem; }
+.starter-style, .puce-style { background: var(--obs); border: 0; box-shadow: inset 0 0 0 1px var(--lave); font-weight: 700; }
+.puce-style.mort { box-shadow: inset 0 0 0 1px var(--trait); color: #6e6669; background: transparent; }
+.fin-titre { font-size: 3.4rem; font-weight: 800; color: var(--fusion); }
+
+/* partie en cours */
+.joue-nom { font-size: 2.4rem; font-weight: 800; }
+.bloc { border-top: 0; box-shadow: inset 0 0 0 2px var(--fer), inset 0 3px 0 var(--lave), 0 3px 0 rgba(30,14,8,.45); }
+.adversaires th, .adversaires td { border-bottom-color: var(--trait); }
+.adversaires tr.eligible th { color: var(--fusion); }
+.fenetre { border-left: 0; } .fenetre.ouverte { box-shadow: inset 4px 0 0 #3fbf8a, inset 0 0 0 2px var(--fer); }
+.annonce-fin { border-left: 0; box-shadow: inset 4px 0 0 var(--fusion), inset 0 0 0 2px var(--fer); }
+
+/* fiche */
+.fiche-tete h2 { font-size: 2.8rem; font-weight: 800; }
+.stats div { text-align: center; }
+.stats dd { color: var(--fusion); font-size: 1.8rem; font-weight: 800; }
+.palier { padding: .8rem 1rem; box-shadow: inset 0 0 0 2px var(--fer); background: rgba(74,48,38,.5); }
+
+/* onglets et filtres (Bestiaire) */
+.panneau .onglets { gap: 0; margin-bottom: 1rem; }
+.panneau .onglets .btn { box-shadow: inset 0 0 0 1px var(--trait); background: rgba(66,44,36,.75); color: var(--cendre-gris); }
+.panneau .onglets .btn.actif { color: var(--obs); background: linear-gradient(180deg, var(--fusion), var(--lave)); }
+.filtres-bestiaire .filtre { padding: .45rem .9rem; font-weight: 700; border: 0; background: rgba(66,44,36,.75); box-shadow: inset 0 0 0 1px var(--trait); border-radius: 0; }
+.filtres-bestiaire .filtre:hover { color: var(--os-clair); box-shadow: inset 0 0 0 1px var(--lave); }
+.filtres-bestiaire .filtre.actif { color: var(--obs); background: var(--fusion); box-shadow: none; }
+.journal .jour { color: var(--fusion); }
+.journal .ligne { border-bottom-color: rgba(30,18,14,.45); }
+
+/* boutique : solde bien visible, icones forgees */
+.solde-boutique { display: flex; align-items: center; justify-content: space-between; margin: 0 0 1rem; padding: .9rem 1.4rem; color: var(--cendre-gris);
+  background: var(--surface-claire); box-shadow: inset 0 0 0 2px var(--fer), inset 0 -3px 0 var(--lave); }
+.solde-libelle { font-size: 1.2rem; font-weight: 700; }
+.solde-montant { display: flex; align-items: center; gap: .6rem; font-size: 1.2rem; }
+.solde-boutique strong { margin: 0; font-size: 3.2rem; font-weight: 800; font-stretch: condensed; line-height: 1; color: var(--fusion); text-shadow: 0 0 16px rgba(255,122,31,.5); }
+.ico-piece { width: 3.2rem; height: 3.2rem; object-fit: contain; }
+.amelioration { gap: .5rem; padding: 1.1rem; }
+.amelioration.max { box-shadow: inset 0 0 0 2px var(--fusion), 0 3px 0 rgba(30,14,8,.45); }
+.am-tete { justify-content: flex-start; gap: .8rem; }
+.am-tete h3 { flex: 1; font-size: 1.35rem; color: var(--os-clair); }
+.am-icone { display: grid; place-items: center; flex: none; width: 3.6rem; height: 3.6rem; background: radial-gradient(circle, rgba(255,122,31,.25), transparent 70%); }
+.ico-amelioration { width: 3.4rem; height: 3.4rem; object-fit: contain; }
+.niveaux i { transform: none; width: .9rem; height: .55rem; background: rgba(30,18,14,.45); box-shadow: inset 0 1px 2px #000; }
+.niveaux i.plein { background: linear-gradient(90deg, var(--lave), var(--fusion)); box-shadow: 0 0 8px rgba(255,122,31,.7); }
+.am-max { color: var(--fusion) !important; }
+.taux th, .taux td { border-bottom-color: var(--trait); }
+
+/* objets : icone, liseret de rarete */
+.objet { grid-template-columns: 4.4rem 1fr auto; padding: .8rem 1rem .8rem .8rem; border-left: 0; box-shadow: inset 5px 0 0 var(--r-commun), inset 0 0 0 2px var(--fer), 0 3px 0 rgba(30,14,8,.45); }
+.objet.r-rare { box-shadow: inset 5px 0 0 var(--r-rare), inset 0 0 0 2px var(--fer), 0 3px 0 rgba(30,14,8,.45); }
+.objet.r-epique { box-shadow: inset 5px 0 0 var(--r-epique), inset 0 0 0 2px var(--fer), 0 3px 0 rgba(30,14,8,.45); }
+.objet.r-legendaire { box-shadow: inset 5px 0 0 var(--r-legendaire), inset 0 0 0 2px var(--fer), 0 0 16px rgba(241,192,74,.2), 0 3px 0 rgba(30,14,8,.45); }
+.objet-icone { grid-row: 1 / span 6; display: grid; place-items: center; align-self: start; background: radial-gradient(circle, rgba(255,122,31,.22), transparent 70%); }
+.objet-effet, .objet-moment, .objet-rarete, .objet-action { grid-column: 2 / -1; }
+.objet-nom { font-size: 1.15rem; }
+.objet-qte { color: var(--fusion); font-size: 1.15rem; }
+.ico-objet { width: 4.2rem; height: 4.2rem; object-fit: contain; }
+.question .ico-objet { width: 5.5rem; height: 5.5rem; }
+
+/* coffres : le coffre 3D, puis l'objet tire avec son image */
+.coffre-compte { font-size: 2.2rem; font-weight: 800; color: var(--fusion); }
+.tirage-image { display: grid; place-items: start; }
+.tirage-image .ico-objet { width: 6rem; height: 6rem; filter: drop-shadow(0 0 14px rgba(255,122,31,.45)); }
+.tirage-nom { font-size: 2.4rem; font-weight: 800; }
+
+/* capture et jet */
+.carte-capture { border-top: 0; box-shadow: inset 0 4px 0 #3fbf8a, inset 0 0 0 2px var(--fer), 0 3px 0 rgba(30,14,8,.45); }
+.carte-capture.genre-style { box-shadow: inset 0 4px 0 var(--r-rare), inset 0 0 0 2px var(--fer), 0 3px 0 rgba(30,14,8,.45); }
+.carte-capture.genre-revenant { box-shadow: inset 0 4px 0 var(--r-epique), inset 0 0 0 2px var(--fer), 0 3px 0 rgba(30,14,8,.45); }
+.carte-pct { color: var(--fusion); font-size: 2.2rem; font-weight: 800; }
+.jauge { background: var(--obs); box-shadow: inset 0 2px 6px #000, 0 0 0 2px var(--fer); }
+.jauge .curseur { background: var(--fusion); box-shadow: 0 0 14px var(--lave); }
+.proposition { border-left: 0; box-shadow: inset 4px 0 0 var(--fusion), inset 0 0 0 2px var(--fer); }
+.relache-choix .nouveau-venu { box-shadow: inset 0 0 0 3px var(--fusion), 0 0 18px rgba(255,194,74,.3); }
+.relache-choix .carte-action { color: var(--fusion); }
+.tombe { background: linear-gradient(180deg, #4a4448, #221c1e); box-shadow: inset 0 0 0 2px var(--fer-clair); }
+
+/* parametres */
+fieldset { padding: 1rem 1.2rem; }
+legend { color: var(--fusion); font-weight: 800; font-size: 1.2rem; }
+.case input { accent-color: var(--lave); }
+
+@media (max-width: 900px) {
+  .panneau, .scene-contenu, .fiche, .question { border-width: 16px; }
+  .panneau { top: 0; bottom: 0; width: 100%; }
+  .panneau-tete h2 { font-size: 2.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panneau.entre, .scene-contenu.entre, .fiche[open], .question[open], .entre li { animation: none; }
+}
+
+/* cadre forge fin (Codex) sur les ameliorations et les blocs de la partie */
+.amelioration, .bloc { border: 10px solid var(--fer); border-image: url('/assets/obsidienne/cadre-carte.png') 6% stretch; }
+
+/* --- Menu d'accueil (ecran titre) et listes de runs --------------------------------------- */
+.panneau.vue-charger, .panneau.vue-historique, .panneau.vue-detail-run { left: 50%; width: min(56rem, 96vw); }
+/* ecran titre : pas de plaque, une colonne a gauche posee sur l'illustration ; tient sans defilement des 700 px de haut */
+.panneau.vue-menu {
+  left: 0; right: auto; top: 0; bottom: 0; width: min(36rem, 100vw); transform: none; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; padding: 1.5rem 0 1.5rem clamp(1.5rem, 6vw, 6.5rem);
+  border: 0; border-image: none; background: none; box-shadow: none;
+}
+.panneau.vue-menu.entre { animation: leve .55s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes leve { from { opacity: 0; transform: translateY(18px); } }
+.panneau.vue-menu .panneau-tete { position: static; padding: 0; background: none; box-shadow: none; justify-content: flex-start; }
+.panneau.vue-menu .panneau-tete h2 {
+  font-size: clamp(3.4rem, 6.4vw, 5.8rem); font-weight: 800; line-height: .92; letter-spacing: -.01em;
+  color: var(--fusion); background: linear-gradient(180deg, #fff6d2 8%, #ffcf5c 48%, #ff8a3d 92%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(70,24,6,.85)) drop-shadow(0 0 26px rgba(255,138,61,.35));
+}
+.panneau.vue-menu .panneau-corps { padding: 1.6rem 0 0; }
+.menu-titre { display: grid; gap: .65rem; max-width: 27rem; margin: 0; }
+.menu-titre .btn.grand { display: flex; align-items: center; gap: 1rem; width: 100%; padding: .85rem 1.3rem; text-align: left; }
+.panneau .menu-titre .btn:not(.principal):not(:disabled) { background: rgba(78,50,40,.82); box-shadow: inset 0 0 0 1px var(--trait), inset 0 1px 0 rgba(255,230,200,.12), 0 3px 0 rgba(30,14,8,.55); }
+.panneau .menu-titre .btn:not(.principal):not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--lave), 0 0 18px rgba(255,138,61,.3), 0 3px 0 rgba(30,14,8,.55); filter: none; }
+.entree-menu .ico { width: 1.7rem; height: 1.7rem; margin: 0; flex: none; }
+.entree-texte { display: flex; flex-direction: column; gap: .1rem; }
+.entree-titre { font-size: 1.45rem; line-height: 1.1; }
+.menu-titre .btn small { font-size: .92rem; font-weight: 500; opacity: .85; }
+.menu-discret { display: flex; gap: .6rem; margin: 1.4rem 0 0; }
+.liste-runs { display: grid; gap: .7rem; margin: .6rem 0; padding: 0; list-style: none; }
+.liste-runs li { display: flex; align-items: stretch; gap: .6rem; }
+.liste-runs li > .btn { align-self: center; }
+.run-carte {
+  flex: 1; display: grid; gap: .35rem; padding: .8rem 1rem; text-align: left; cursor: pointer; color: var(--os-clair); font: inherit;
+  background: var(--surface); border: 10px solid var(--fer); border-image: url('/assets/obsidienne/cadre-carte.png') 6% stretch;
+}
+.run-carte:hover { filter: brightness(1.15); }
+.run-carte:focus-visible { outline: 2px solid var(--lave); outline-offset: 2px; }
+.run-tete { display: flex; align-items: center; gap: .8rem; }
+.run-nom { font-size: 1.35rem; font-weight: 800; color: var(--fusion); }
+.run-starter { color: var(--os-clair); }
+.run-info { color: var(--cendre-gris); }
+.run-equipe { display: flex; flex-wrap: wrap; gap: .2rem; }
+.run-mvp { display: flex; align-items: center; gap: .8rem; font-size: 1.15rem; }
+
+/* --- Corrections de l'audit UI --------------------------------------------------------- */
+/* risque de la defaite (Lancer une partie) */
+.risque { margin: .8rem 0 0; padding: .55rem .8rem; color: var(--os-clair); background: rgba(74,48,38,.6); box-shadow: inset 3px 0 0 var(--fer-clair); }
+.risque.grave { box-shadow: inset 3px 0 0 var(--lave); }
+.risque.fatal { color: #ffd9d2; background: rgba(120,24,16,.55); box-shadow: inset 0 0 0 2px #c8402e; }
+.risque.fatal strong { color: #fff; }
+/* barre d'actions collante en bas du panneau (Victoire / Defaite, Enregistrer) */
+.panneau .barre-actions { position: sticky; bottom: 0; z-index: 2; margin: 1.2rem -1.4rem -2rem; padding: .8rem 1.4rem; background: linear-gradient(180deg, rgba(74,50,41,.9), #4a3229 40%); box-shadow: 0 -2px 0 rgba(255,122,31,.45); }
+/* boutique : cout et manque */
+.am-prix { margin: .4rem 0; color: var(--os-clair); font-weight: 600; }
+.am-manque { margin: .3rem 0 0; color: var(--cendre-gris); font-size: .92rem; }
+/* coffres */
+#btn-ouvrir-coffre { margin: .4rem 0 .8rem; }
+/* bilan de fin de partie */
+.bilan-notes { max-width: 34rem; margin: .8rem auto; padding: 0; list-style: none; text-align: left; }
+.bilan-notes li { padding: .35rem 0; border-top: 1px solid var(--trait); color: var(--os-clair); }
+/* parametres */
+.section-reglages { margin: 0 0 1.6rem; }
+.section-reglages > h3 { margin-top: .4rem; }
+.section-reglages.danger { padding: .2rem 1rem .4rem; box-shadow: inset 0 0 0 2px #a8362a; }
+.section-reglages.danger > h3 { color: #ff9a8a; }
+/* equipe : raccourcis */
+.liens-equipe { display: flex; gap: .5rem; margin: .2rem 0 .8rem; }
+
+/* --- Passe lumiere : composants communs ------------------------------------------------- */
+/* barres de defilement fines, aux couleurs de la forge (plus de barre blanche du navigateur) */
+* { scrollbar-width: thin; scrollbar-color: rgba(255,138,61,.6) rgba(40,24,18,.35); }
+
+/* icones des actions */
+.ico { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; margin-right: .45em; }
+.retour { display: inline-flex; align-items: center; }
+.retour .ico { margin-right: .35em; }
+.pousse-droite { margin-left: auto; }
+
+/* bouton grise : clairement hors service (trait pointille, pas de relief), la raison reste lisible */
+.panneau .btn:disabled, .scene .btn:disabled, .fiche .btn:disabled, .question .btn:disabled {
+  color: rgba(255,243,228,.55); background: rgba(46,30,24,.4); box-shadow: none; filter: none; opacity: 1; cursor: not-allowed;
+  outline: 1px dashed rgba(216,197,179,.4); outline-offset: -1px;
+}
+.btn:disabled .ico { opacity: .45; }
+.btn:disabled small { color: var(--cendre-gris); opacity: 1; }
+
+/* titres de page : or chaud, filet de lave */
+.panneau-tete h2 { color: #ffe6c2; text-shadow: 0 2px 0 rgba(60,20,6,.6); }
+.panneau-corps { padding: 1.4rem 1.8rem 2.4rem; }
+.panneau h3, .scene-contenu h3, .fiche h3 { letter-spacing: .01em; }
+
+/* --- Illustrations (splash arts) -------------------------------------------------------- */
+.splash { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.splash img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; opacity: 0; transition: opacity .6s ease-out, transform .5s ease-out; }
+.splash.chargee img { opacity: 1; }
+.splash::after { content: ''; position: absolute; inset: 0; }
+
+/* fond plein ecran : menu, starter, fin */
+.fond-titre {
+  position: fixed; inset: 0; z-index: 3; overflow: hidden;
+  background: radial-gradient(80% 70% at 72% 105%, rgba(255,112,40,.5), transparent 62%), radial-gradient(55% 45% at 88% 4%, rgba(255,200,110,.22), transparent 70%), linear-gradient(160deg, #573326, #34201a 58%, #45231a);
+}
+.fond-titre .splash-titre img { object-position: 62% 18%; transition-duration: 1.2s; }
+.fond-titre .splash-titre::after {
+  background: linear-gradient(90deg, rgba(44,25,19,.94) 0%, rgba(44,25,19,.72) 30%, rgba(44,25,19,.12) 60%, rgba(44,25,19,0) 100%),
+    linear-gradient(0deg, rgba(70,28,10,.6), transparent 38%);
+}
+.fond-legende { position: absolute; right: 1.4rem; bottom: 1rem; z-index: 1; margin: 0; font-size: .9rem; color: rgba(255,243,228,.78); text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+body.au-menu .voile-carte { background: none; }
+
+/* braises : quelques points de lumiere qui montent, sur les ecrans sans carte seulement */
+.braises { position: fixed; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+.braises i {
+  position: absolute; bottom: -12px; left: 50%; width: 4px; height: 4px; border-radius: 50%; opacity: 0;
+  background: #ffc46b; box-shadow: 0 0 6px 2px rgba(255,120,40,.75);
+  animation: braise 11s linear infinite;
+}
+.braises i:nth-child(1) { left: 6%; animation-delay: 0s; }
+.braises i:nth-child(2) { left: 14%; animation-delay: 3.5s; animation-duration: 13s; --dx: -40px; }
+.braises i:nth-child(3) { left: 23%; animation-delay: 7s; width: 3px; height: 3px; }
+.braises i:nth-child(4) { left: 31%; animation-delay: 1.8s; animation-duration: 9s; --dx: 50px; }
+.braises i:nth-child(5) { left: 40%; animation-delay: 5.2s; width: 5px; height: 5px; }
+.braises i:nth-child(6) { left: 48%; animation-delay: 9s; animation-duration: 14s; --dx: -30px; }
+.braises i:nth-child(7) { left: 56%; animation-delay: 2.6s; }
+.braises i:nth-child(8) { left: 63%; animation-delay: 6.4s; animation-duration: 10s; --dx: 60px; width: 3px; height: 3px; }
+.braises i:nth-child(9) { left: 70%; animation-delay: .9s; animation-duration: 12s; }
+.braises i:nth-child(10) { left: 77%; animation-delay: 4.4s; --dx: -50px; width: 5px; height: 5px; }
+.braises i:nth-child(11) { left: 84%; animation-delay: 8.1s; animation-duration: 9.5s; }
+.braises i:nth-child(12) { left: 90%; animation-delay: 2.1s; animation-duration: 13s; --dx: -20px; width: 3px; height: 3px; }
+.braises i:nth-child(13) { left: 95%; animation-delay: 6s; }
+.braises i:nth-child(14) { left: 66%; animation-delay: 10.5s; animation-duration: 15s; --dx: 30px; }
+@keyframes braise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: .95; }
+  70% { opacity: .6; }
+  100% { transform: translate(var(--dx, 35px), -88vh); opacity: 0; }
+}
+
+/* starters : l'illustration remplit la carte, le texte en bas sur un degrade */
+.starters { gap: 1.2rem; }
+.starter-carte { position: relative; overflow: hidden; isolation: isolate; min-height: min(23rem, 52vh); justify-content: flex-end; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+.starter-carte .splash { z-index: -1; }
+.starter-carte .splash::after { background: linear-gradient(180deg, rgba(44,26,20,0) 28%, rgba(44,26,20,.78) 66%, rgba(44,26,20,.96)); }
+.starter-carte.avec-splash .portrait { display: none; }
+.starter-carte:hover .splash img { transform: scale(1.04); }
+.starter-carte .starter-titre { color: var(--cendre-gris); }
+.relance { align-items: center; }
+.relance .note { margin: 0; }
+
+/* listes de runs : illustration a droite, fondue vers le texte */
+.run-carte { position: relative; overflow: hidden; isolation: isolate; }
+.run-carte .splash-run { left: 38%; z-index: -1; }
+.run-carte .splash-run img { object-position: 50% 20%; }
+.run-carte .splash-run::after { background: linear-gradient(90deg, rgba(84,56,45,1), rgba(84,56,45,.55) 40%, rgba(84,56,45,.1)); }
+.splash.splash-banniere { position: relative; display: block; height: 13rem; margin: 0 0 1rem; box-shadow: inset 0 0 0 1px var(--trait); }
+.splash.splash-banniere::after { background: linear-gradient(0deg, rgba(64,43,36,.85), transparent 45%); }
+
+/* fiche : bandeau illustre en haut */
+.fiche-corps { position: relative; isolation: isolate; }
+.splash-fiche { bottom: auto; height: 15rem; z-index: -1; }
+.splash-fiche::after { background: linear-gradient(180deg, rgba(64,43,36,.05) 0%, rgba(64,43,36,.55) 55%, rgb(70,47,39) 100%); }
+.fiche-corps.avec-splash .fiche-tete { padding-top: 6.5rem; text-shadow: 0 2px 6px rgba(0,0,0,.75); }
+.fiche-absent .splash-fiche img { filter: grayscale(.85) brightness(.85); }
+
+/* scenes (mort, style perdu, jet) : bandeau illustre */
+.scene-contenu { position: relative; isolation: isolate; }
+.splash-scene { bottom: auto; height: 17rem; z-index: -1; }
+.splash-scene::after { background: linear-gradient(180deg, rgba(64,43,36,0) 20%, rgba(64,43,36,.7) 65%, rgb(70,47,39) 100%); }
+.scene-contenu.avec-splash { padding-top: 7rem; }
+.mort-scene .splash-scene img { filter: grayscale(1) brightness(.8); }
+.style-perdu-scene .splash-scene img { filter: saturate(.5); }
+.scene-contenu.avec-splash h2 { text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+
+/* capture : illustration en fond de chaque carte */
+.carte-capture { position: relative; overflow: hidden; isolation: isolate; width: 11.5rem; }
+.carte-capture .splash { z-index: -1; }
+.carte-capture .splash.chargee img { opacity: .85; }
+.carte-capture .splash::after { background: linear-gradient(180deg, rgba(64,43,36,0) 10%, rgba(64,43,36,.88) 78%); }
+.carte-capture:hover .splash img { transform: scale(1.05); }
+
+/* equipe : illustration recadree a droite de chaque membre */
+.membre { position: relative; overflow: hidden; isolation: isolate; }
+.membre .splash-membre { left: 30%; z-index: -1; }
+.membre .splash-membre::after { background: linear-gradient(90deg, rgba(104,70,55,1), rgba(104,70,55,.6) 35%, rgba(104,70,55,.05)); }
+.membre.repos .splash-membre img { filter: grayscale(.7); }
+.membre-nom { text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+
+/* --- Accents d'etat et de rarete ------------------------------------------------------- */
+.collection .carte-champion.etat-equipe { box-shadow: inset 0 3px 0 var(--fusion), inset 0 0 0 1px var(--trait), 0 3px 0 rgba(30,14,8,.45); }
+.collection .carte-champion.etat-rencontre { box-shadow: inset 0 3px 0 #8fb6d6, inset 0 0 0 1px var(--trait), 0 3px 0 rgba(30,14,8,.45); }
+.collection .carte-champion.etat-relache { box-shadow: inset 0 3px 0 #d0a56a, inset 0 0 0 1px var(--trait), 0 3px 0 rgba(30,14,8,.45); }
+.collection .carte-champion.etat-mort { box-shadow: inset 0 3px 0 var(--cendre-bleue), inset 0 0 0 1px var(--trait), 0 3px 0 rgba(30,14,8,.45); background: rgba(70,60,62,.45); }
+.collection .carte-champion.etat-inconnu { background: rgba(60,40,33,.35); box-shadow: inset 0 0 0 1px rgba(255,214,170,.08); }
+.objet.r-rare .objet-icone { background: radial-gradient(circle, rgba(74,163,255,.32), transparent 70%); }
+.objet.r-epique .objet-icone { background: radial-gradient(circle, rgba(182,123,255,.34), transparent 70%); }
+.objet.r-legendaire .objet-icone { background: radial-gradient(circle, rgba(255,207,92,.42), transparent 70%); }
+.carte-champion, .membre, .objet, .amelioration, .stats div, fieldset { border-radius: 3px; }
+.journal .t-capture { color: var(--jade); }
+
+@media (prefers-reduced-motion: reduce) {
+  .braises { display: none; }
+  .splash img { transition: none; }
+  .panneau.vue-menu.entre { animation: none; }
+}
+/* sous-pages du menu : la plaque prend la hauteur de son contenu */
+.panneau.vue-charger, .panneau.vue-historique { top: 9vh; bottom: auto; max-height: 82vh; }
+/* Lancer : illustration en fond des cartes de l'equipe */
+.carte-champion { position: relative; overflow: hidden; isolation: isolate; }
+.carte-champion .splash-carte { z-index: -1; }
+.carte-champion .splash-carte.chargee img { opacity: .7; }
+.carte-champion .splash-carte::after { background: linear-gradient(180deg, rgba(64,43,36,.15), rgba(64,43,36,.9) 72%); }
+.carte-champion.repos .splash-carte img { filter: grayscale(1); }
+.carte-champion.choisi .splash-carte.chargee img { opacity: .8; }
+.panneau .grille { gap: .8rem; }
+/* partie en cours : le champion joue en bandeau */
+.joue { position: relative; overflow: hidden; isolation: isolate; min-height: 8.5rem; padding: 1rem 1.2rem; box-shadow: inset 0 0 0 1px var(--trait); }
+.joue .splash-joue { z-index: -1; }
+.joue .splash-joue img { object-position: 50% 25%; }
+.joue .splash-joue::after { background: linear-gradient(90deg, rgba(64,43,36,.95), rgba(64,43,36,.6) 45%, rgba(64,43,36,.1)); }
+.joue-nom { text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+.bilan-piece { display: block; margin: 0 auto -.4rem; width: 4rem; height: 4rem; filter: drop-shadow(0 0 14px rgba(255,170,60,.5)); }
+/* ecran titre : le champion le plus victorieux, mis en avant en bas a droite */
+.fond-legende.forge { right: clamp(1.5rem, 4vw, 4rem); bottom: clamp(1.5rem, 6vh, 4rem); display: grid; justify-items: end; gap: .1rem; text-align: right; color: var(--os-clair); }
+.forge-titre { font-size: 1rem; font-weight: 600; color: var(--fusion); }
+.forge-nom { font-size: clamp(2.6rem, 5vw, 4.4rem); font-weight: 800; font-stretch: condensed; line-height: .95; text-shadow: 0 3px 0 rgba(50,18,6,.7), 0 0 24px rgba(0,0,0,.5); }
+.forge-victoires { font-size: 1.05rem; color: var(--cendre-gris); }
+.fond-titre .splash-titre::after {
+  background: linear-gradient(90deg, rgba(44,25,19,.94) 0%, rgba(44,25,19,.72) 30%, rgba(44,25,19,.12) 60%, rgba(44,25,19,0) 100%),
+    linear-gradient(0deg, rgba(60,24,10,.7), transparent 34%);
+}
+/* fin de run : plaque a gauche, le champion de la run reste visible a droite */
+.panneau.vue-fin { left: clamp(1rem, 5vw, 5rem); width: min(44rem, 92vw); transform: none; top: 10vh; bottom: auto; max-height: 80vh; }
+.panneau.vue-fin.entre { animation: leve .55s cubic-bezier(.2, .8, .3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .panneau.vue-fin.entre { animation: none; } }
+/* Inventaire : objet pas encore vu */
+.badge-nouveau { display: inline-block; margin-left: .5rem; padding: .05rem .45rem; font-size: .78rem; font-weight: 800; color: #fff; background: #e0352b; border-radius: .6rem; vertical-align: .1em; }
+.collection .carte-champion.etat-rate { box-shadow: inset 0 3px 0 #c9a46a, inset 0 0 0 1px var(--trait), 0 3px 0 rgba(30,14,8,.45); }

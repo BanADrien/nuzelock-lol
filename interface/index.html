@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuzlocke LoL</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/obsidienne.css">
+</head>
+<body>
+<!-- Carte 3D : toujours en fond -->
+<div class="carte" id="carte" aria-hidden="true"></div>
+<div class="calque" id="calque" aria-hidden="true"></div>
+<div class="voile-carte" aria-hidden="true"></div>
+<!-- Ecrans sans carte (menu, starter, fin) : illustration plein ecran et braises -->
+<div class="fond-titre" id="fond-titre" hidden aria-hidden="true"><p class="fond-legende" id="fond-legende"></p></div>
+<div class="braises" id="braises" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<!-- Accueil : rang, navigation, argent, podium, bouton de lancement -->
+<header class="haut" id="haut">
+  <div class="rang">
+    <p class="pseudo" id="pseudo" hidden></p>
+    <button type="button" class="rang-valeur" id="rang" title="Rang lu dans le client, ou saisi dans les parametres"></button>
+    <p class="rang-sous" id="rang-sous"></p>
+    <!-- Equipe : 6 carres (portrait, styles vivants, vies) ; clic -> fiche -->
+    <ol class="equipe-rangee" id="equipe-rangee" aria-label="Equipe"></ol>
+  </div>
+  <nav class="menu" aria-label="Pages">
+    <button type="button" class="onglet" id="btn-menu" title="Menu d'accueil : continuer, charger, historique">Menu</button>
+    <button type="button" class="onglet" data-vue="equipe">Equipe</button>
+    <button type="button" class="onglet" data-vue="collection">Collection</button>
+    <button type="button" class="onglet" data-vue="parametres">Parametres</button>
+  </nav>
+  <p class="bourse"><span class="piece" aria-hidden="true"></span><b id="argent">0</b><span class="unite">pieces</span></p>
+</header>
+
+<div class="bas" id="bas">
+  <section class="podium" aria-labelledby="t-podium">
+    <h2 id="t-podium">Plus de victoires</h2>
+    <ol class="steles" id="podium"></ol>
+  </section>
+  <!-- Bord droit : Boutique, Inventaire, Coffres (pastille rouge : coffres a ouvrir, objets nouveaux) -->
+  <nav class="cotes" aria-label="Boutique, inventaire et coffres">
+    <button type="button" class="bouton-cote" data-vue="boutique" aria-label="Boutique">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="9" y="22" width="5" height="34" rx="1.5" fill="#7a4a2a" stroke="#3a2416" stroke-width="1.5"/>
+        <rect x="50" y="22" width="5" height="34" rx="1.5" fill="#7a4a2a" stroke="#3a2416" stroke-width="1.5"/>
+        <path d="M8 8h48l5 15H3z" fill="#fbe9c6" stroke="#3a2416" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M14.5 8h8.5l-2 15H9.5zM31.7 8h8.6l1.5 15h-11.6zM49 8h7l5 15h-8.5z" fill="#e0482d"/>
+        <path d="M3 23c0 4 6 4 6.6 0 .6 4 6.4 4 7 0 .6 4 6.4 4 7 0 .6 4 6.4 4 7 0 .6 4 6.4 4 7 0 .6 4 6.4 4 7 0 .6 4 6.4 4 7 0 .6 4 6.4 4 7 0 .6 4 6.4 4 7 0" fill="#fbe9c6" stroke="#3a2416" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M5 40h54v15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#b8733e" stroke="#3a2416" stroke-width="2"/>
+        <path d="M5 46h54M5 51h54" stroke="#8a5229" stroke-width="1.5"/>
+        <circle cx="16" cy="36" r="4.5" fill="#e0482d" stroke="#3a2416" stroke-width="1.5"/>
+        <circle cx="25" cy="37" r="3.5" fill="#f1c04a" stroke="#3a2416" stroke-width="1.5"/>
+        <path d="M33 40l4-9 4 9z" fill="#62b36a" stroke="#3a2416" stroke-width="1.5" stroke-linejoin="round"/>
+        <circle cx="48" cy="36.5" r="4" fill="#f08a3c" stroke="#3a2416" stroke-width="1.5"/>
+      </svg>
+      <span class="cote-libelle">Boutique</span>
+    </button>
+    <button type="button" class="bouton-cote" data-vue="inventaire" aria-label="Inventaire">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M23 9c4 3 14 3 18 0l-2.5 10C50 25 54 35 54 43c0 10-8 14-22 14S10 53 10 43c0-8 4-18 15.5-24z" fill="#c08a52" stroke="#3a2416" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M17 36c-2 6 0 13 7 15" fill="none" stroke="#e2b27a" stroke-width="3" stroke-linecap="round"/>
+        <path d="M24 17.5c5 2.5 11 2.5 16 0l1 4.5c-6 2.6-12 2.6-18 0z" fill="#6b3f22" stroke="#3a2416" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M40 21c5 0 9 3 8 7" fill="none" stroke="#6b3f22" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="34" cy="40" r="7.5" fill="#f1c04a" stroke="#3a2416" stroke-width="2"/>
+        <path d="M34 35.5v9M31 37.5h4.5a2 2 0 0 1 0 4H32" fill="none" stroke="#8a5a12" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span class="cote-libelle">Inventaire</span>
+      <span class="pastille-cote" id="pastille-inventaire" hidden></span>
+    </button>
+    <button type="button" class="bouton-cote" data-vue="coffres" aria-label="Coffres">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M8 30v-7C8 13 18 9 32 9s24 4 24 14v7z" fill="#a8602f" stroke="#3a2416" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M14 13c4-2 10-3 18-3" fill="none" stroke="#d08a4f" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="8" y="30" width="48" height="25" rx="2" fill="#8a4c25" stroke="#3a2416" stroke-width="2"/>
+        <path d="M17 10.5V55M47 10.5V55" stroke="#4d3b36" stroke-width="5"/>
+        <path d="M8 30h48" stroke="#4d3b36" stroke-width="4"/>
+        <rect x="27" y="26" width="10" height="13" rx="2" fill="#f1c04a" stroke="#3a2416" stroke-width="2"/>
+        <circle cx="32" cy="31.5" r="1.8" fill="#3a2416"/>
+        <path d="M32 33v3" stroke="#3a2416" stroke-width="1.8"/>
+      </svg>
+      <span class="cote-libelle">Coffres</span>
+      <span class="pastille-cote" id="pastille-coffres" hidden></span>
+    </button>
+  </nav>
+  <!-- Champion de la prochaine partie (clic : le changer), puis LANCER -->
+  <div class="zone-lancer">
+    <button type="button" class="selection" id="btn-selection" hidden></button>
+    <button type="button" class="lancer" id="btn-lancer"><span id="lancer-texte">LANCER</span><small id="lancer-sous"></small></button>
+  </div>
+</div>
+
+<p class="alerte" id="alerte" role="status" hidden></p>
+
+<!-- Pages : Lancer, Partie, Collection, Boutique, Coffres, Parametres, Starter, Fin -->
+<section class="panneau" id="panneau" hidden aria-labelledby="panneau-titre">
+  <header class="panneau-tete">
+    <h2 id="panneau-titre"></h2>
+    <button type="button" class="retour" id="btn-retour">Retour a la carte</button>
+  </header>
+  <div class="panneau-corps" id="panneau-corps"></div>
+</section>
+
+<!-- Scenes de fin de partie -->
+<div class="scene" id="scene" hidden>
+  <div class="scene-contenu" id="scene-contenu" role="dialog" aria-modal="true" aria-live="polite"></div>
+</div>
+
+<!-- Fiche d'un champion -->
+<dialog class="fiche" id="fiche">
+  <form method="dialog" class="fiche-corps" id="fiche-corps"></form>
+</dialog>
+
+<!-- Question : confirmation, objet a utiliser, choix -->
+<dialog class="question" id="question">
+  <form method="dialog" id="question-form"></form>
+</dialog>
+
+<datalist id="liste-champions"></datalist>
+
+<script src="/regles.js"></script>
+<script src="/economie.js"></script>
+<script src="/runs.js"></script>
+<script src="/lol.js"></script>
+<script src="/simulation.js"></script>
+<script src="/icones-styles.js"></script>
+<script type="module" src="/coffre3d.js"></script>
+<script type="module" src="/carte.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

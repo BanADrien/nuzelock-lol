@@ -1,0 +1,67 @@
+/* Base commune aux trois directions : placement de la carte, accessibilite, mecanique des animations.
+   Tout l'habillage est dans {a,b,c}/style.css. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+button:not([disabled]) { cursor: pointer; }
+button[disabled] { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--focus, #ffd36a); outline-offset: 3px; }
+img { display: block; }
+
+.carte { position: fixed; inset: 0; z-index: 0; }
+.carte canvas { display: block; width: 100%; height: 100%; }
+.calque { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.carte-num { position: absolute; left: 0; top: 0; margin: -.8rem 0 0 -.8rem; }
+.voile-carte { position: fixed; inset: 0; z-index: 1; pointer-events: none; transition: opacity .35s; opacity: 0; }
+body:not([data-vue="accueil"]) .voile-carte { opacity: 1; }
+
+.hud { position: fixed; z-index: 3; }
+.podium { position: fixed; z-index: 2; }
+.lancer { position: fixed; z-index: 2; right: 0; bottom: 0; }
+body:not([data-vue="accueil"]) .podium, body:not([data-vue="accueil"]) .lancer { visibility: hidden; }
+.panneau { position: fixed; z-index: 4; display: flex; flex-direction: column; }
+.panneau[hidden] { display: none; }
+.panneau-corps { overflow-y: auto; flex: 1; }
+.steles, .etal, .grille, .sac { list-style: none; margin: 0; padding: 0; }
+
+.fiche { padding: 0; border: 0; max-width: min(40rem, 94vw); }
+.fiche form { margin: 0; }
+.alerte { position: fixed; z-index: 9; left: 50%; top: 6.5rem; transform: translateX(-50%); margin: 0; pointer-events: none; }
+.alerte[hidden] { display: none; }
+.retour-sommaire { position: fixed; z-index: 9; left: .5rem; bottom: .4rem; font: 12px/1 sans-serif; color: rgba(255,255,255,.55); }
+
+/* eclat de clic et pieces volantes : la forme est donnee par chaque direction */
+.eclat { position: fixed; z-index: 10; pointer-events: none; width: 0; height: 0; }
+.piece-vol { position: fixed; z-index: 10; pointer-events: none; margin: -.6rem 0 0 -.6rem; animation: vol .8s cubic-bezier(.5, -0.3, .7, 1) both; }
+.piece-vol .ico-piece { width: 1.3rem; height: 1.3rem; }
+@keyframes vol { to { transform: translate(var(--dx), var(--dy)) scale(.6); opacity: .2; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Coffre du jour (boutique) : secousse puis ouverture, lueur aux couleurs de la direction */
+.bandeau-coffre { display: flex; align-items: center; gap: 1rem; margin-top: 1.2rem; }
+.bandeau-coffre .note { margin: 0; }
+.coffre-du-jour { flex: none; width: 7rem; height: 7rem; padding: 0; border: 0; background: transparent; transition: transform .15s; }
+.coffre-du-jour:not([disabled]):hover { transform: translateY(-3px) rotate(-2deg); }
+.ico-coffre { width: 100%; height: 100%; object-fit: contain; }
+.repli-coffre { display: block; width: 80%; height: 60%; margin: 20% auto 0; background: linear-gradient(180deg, #8a5a2a, #4a2e14); box-shadow: inset 0 0 0 4px #c9932f; }
+.coffre-du-jour.ouvre { animation: secoue .65s ease-in-out; }
+.coffre-du-jour.ouvert { filter: drop-shadow(0 0 18px var(--lueur-coffre, #ffd36a)); }
+@keyframes secoue { 20% { transform: rotate(-6deg); } 40% { transform: rotate(5deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg) scale(1.05); } }
+
+/* coffre 3D du jour et palier de la fiche */
+.coffre-du-jour { width: 9rem; height: 8rem; position: relative; }
+.coffre-du-jour .scene-coffre { position: absolute; inset: 0; }
+.coffre-du-jour canvas { display: block; width: 100%; height: 100%; }
+.coffre-du-jour[disabled] { cursor: default; }
+.palier { margin-top: 1rem; }
+.palier-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.palier-choix .raison { display: block; margin: .35rem 0 0; }
+
+/* vrai portrait dans le medaillon */
+.medaillon { overflow: hidden; }
+.medaillon img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.medaillon.mort img { filter: grayscale(1); }
