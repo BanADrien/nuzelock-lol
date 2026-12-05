@@ -447,3 +447,14 @@ body.au-menu .voile-carte { background: none; }
 .icone-jeu { display: inline-block; width: .75rem; height: .75rem; margin-right: .55rem; border-radius: 50%; vertical-align: .05em; background: #6e6669; box-shadow: 0 0 0 2px rgba(0,0,0,.25); }
 .icone-jeu.client { background: var(--or, #f1c04a); box-shadow: 0 0 8px rgba(241,192,74,.6); }
 .icone-jeu.partie { background: #4cd07a; box-shadow: 0 0 8px rgba(76,208,122,.7); }
+/* Equipe : surnom (visuel) ; crayon en haut a droite de la carte, vrai nom en petit sous le surnom */
+.membre-case { position: relative; }
+.btn-renommer {
+  position: absolute; top: .45rem; right: .45rem; z-index: 2; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0;
+  color: var(--os-clair); background: rgba(40,24,18,.75); border: 1px solid var(--trait); border-radius: 50%; cursor: pointer; opacity: .75;
+  transition: opacity .12s, border-color .12s;
+}
+.btn-renommer svg { width: 1rem; height: 1rem; }
+.btn-renommer:hover, .btn-renommer:focus-visible { opacity: 1; border-color: var(--lave); }
+.membre-vrai-nom { display: block; margin-top: -.15rem; font-size: .8rem; color: var(--cendre-gris); }
+.champ-surnom { width: 100%; padding: .55rem .7rem; font: inherit; font-size: 1.05rem; color: var(--os-clair); background: var(--obs); border: 1px solid var(--lave); border-radius: 3px; }

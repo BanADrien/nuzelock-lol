@@ -101,6 +101,8 @@
 
   function champion(id) { return etat.index && etat.index.parId[id]; }
   function nom(id) { var c = champion(id); return c ? c.nom : id; }
+  // Surnom donne dans Equipe (purement visuel, garde dans la fiche du champion), sinon son nom
+  function nomEquipe(id) { var f = etat.run && etat.run.fiches && etat.run.fiches[id]; return f && f.surnom ? f.surnom : nom(id); }
   function stylesDe(id) { return L.stylesDuChampion(etat.index, id); }
   function libelle(code) { return L.libelleStyle(etat.index, code); }
   function stylesJouables(id) { return regles().styleImpose && etat.run ? R.stylesVivants(etat.run.fiches[id]) : []; }
@@ -187,7 +189,8 @@
     quitter: [['path', { d: 'M12 3.5v8' }], ['path', { d: 'M6.6 7a8 8 0 1 0 10.8 0' }]],
     retour: [['path', { d: 'M14.5 5.5L8 12l6.5 6.5' }]],
     supprimer: [['path', { d: 'M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13' }]],
-    menu: [['path', { d: 'M4 6.5h16M4 12h16M4 17.5h16' }]]
+    menu: [['path', { d: 'M4 6.5h16M4 12h16M4 17.5h16' }]],
+    crayon: [['path', { d: 'M4.5 19.5l1-4.2L16 4.8l3.2 3.2L8.7 18.5z' }], ['path', { d: 'M13.8 7l3.2 3.2' }]]
   };
   function icone(nomIcone) {
     var ns = 'http://www.w3.org/2000/svg';
@@ -264,6 +267,24 @@
       d.addEventListener('close', surFermeture);
       d.showModal();
     });
+  }
+  // Surnom d'un champion de l'equipe (visuel seulement) ; vide = son vrai nom
+  function renommer(id) {
+    var actuel = (etat.run.fiches[id] || {}).surnom || '';
+    var champ = el('input', { type: 'text', name: 'surnom', maxlength: '24', value: actuel, placeholder: nom(id), autocomplete: 'off', classe: 'champ-surnom',
+      onkeydown: function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); var b = $('question-form').querySelector('button[value="oui"]'); if (b) b.click(); } } });
+    demander({ titre: 'Renommer ' + nom(id), texte: 'Juste pour l\'affichage. Laisse vide pour revenir a ' + nom(id) + '.', contenu: champ,
+      choix: [{ valeur: 'non', libelle: 'Annuler' }, { valeur: 'oui', libelle: 'Renommer', classe: 'principal' }] }).then(function (v) {
+      if (v !== 'oui') return;
+      var s = champ.value.replace(/\s+/g, ' ').trim().slice(0, 24);
+      agir(function (run) {
+        run = R.cloner(run);
+        if (!run.fiches[id]) return run;
+        if (s && s !== nom(id)) run.fiches[id].surnom = s; else delete run.fiches[id].surnom;
+        return run;
+      });
+    });
+    setTimeout(function () { champ.focus(); champ.select(); }, 0);
   }
   function confirmer(texte, libelleOui) {
     return demander({ texte: texte, choix: [{ valeur: 'non', libelle: 'Annuler' }, { valeur: 'oui', libelle: libelleOui || 'Confirmer', classe: 'principal' }] })
@@ -516,9 +537,9 @@
       var st = texteStyleSelection(sel);
       rond.appendChild(portrait(sel.id, 'rond-selection'));
       rond.appendChild(el('span', { classe: 'selection-style' }, [
-        sel.style && regles().styleImpose && R.niveau(run, 'regard') === 0 ? IS.iconeStyle(sel.style, 16, 'vivant') : null, st || nom(sel.id)
+        sel.style && regles().styleImpose && R.niveau(run, 'regard') === 0 ? IS.iconeStyle(sel.style, 16, 'vivant') : null, st || nomEquipe(sel.id)
       ]));
-      rond.setAttribute('aria-label', 'Prochaine partie : ' + nom(sel.id) + (st ? ', ' + st : '') + '. Changer de champion');
+      rond.setAttribute('aria-label', 'Prochaine partie : ' + nomEquipe(sel.id) + (st ? ', ' + st : '') + '. Changer de champion');
       rond.title = 'Changer de champion pour la prochaine partie';
     }
 
@@ -531,7 +552,7 @@
       (function (id) {
         var choisi = id === enAvant;
         rangee.appendChild(el('li', { classe: 'case-equipe' + (choisi ? ' choisi' : '') + (R.estFatigue(run, id, regles()) ? ' repos' : '') }, [
-          el('button', { type: 'button', title: nom(id) + (choisi ? ' : prochaine partie' : ''), 'aria-label': nom(id) + (choisi ? ', prochaine partie' : '') + ', ouvrir la fiche',
+          el('button', { type: 'button', title: nomEquipe(id) + (choisi ? ' : prochaine partie' : ''), 'aria-label': nomEquipe(id) + (choisi ? ', prochaine partie' : '') + ', ouvrir la fiche',
             onclick: function () { ouvrirFiche(id); } }, [
             portrait(id, 'case'),
             pipsVies(id),
@@ -930,7 +951,7 @@
         title: repos ? nom(id) + ' doit se reposer une partie.' : null
       }, [
         portrait(id, 'moyen'),
-        el('span', { classe: 'carte-nom', texte: nom(id) }),
+        el('span', { classe: 'carte-nom', texte: nomEquipe(id) }),
         repos ? el('span', { classe: 'carte-info', texte: 'Au repos : ' + seuil + ' parties d\'affilee' }) : (nb ? iconesStyles(id, { taille: 20 }) : null)
       ]);
     }));
@@ -978,7 +999,7 @@
       }, [
         splash(id, 'splash-carte'),
         portrait(id, 'moyen'),
-        el('span', { classe: 'carte-nom', texte: nom(id) }),
+        el('span', { classe: 'carte-nom', texte: nomEquipe(id) }),
         pipsVies(id),
         banni || repos || !nb ? el('span', { classe: 'carte-info', texte: banni ? 'Banni cette partie' : (repos ? 'Se repose : joue un autre champion' : '') }) : iconesStyles(id, { taille: 20, morts: true }),
         barreFatigue(id)
@@ -1004,10 +1025,10 @@
         ]);
       }
     }
-    corps.appendChild(el('div', { classe: 'ligne-choisi' }, [portrait(choix.id, 'moyen'), el('strong', { texte: nom(choix.id) }), choixBuild]));
+    corps.appendChild(el('div', { classe: 'ligne-choisi' }, [portrait(choix.id, 'moyen'), el('strong', { texte: nomEquipe(choix.id) }), choixBuild]));
     var style = r.styleImpose && !libre ? (choix.style || styles[0]) : undefined;
     corps.appendChild(el('div', { classe: 'actions' }, [
-      el('button', { type: 'button', classe: 'btn principal grand', onclick: function () { lancerPartie(choix.id, 'manuel', null, style); } }, ['Lancer avec ' + nom(choix.id)]),
+      el('button', { type: 'button', classe: 'btn principal grand', onclick: function () { lancerPartie(choix.id, 'manuel', null, style); } }, ['Lancer avec ' + nomEquipe(choix.id)]),
       el('button', { type: 'button', classe: 'btn discret', onclick: function () { lancerSimulation(choix.id, style); }, title: 'Fausse partie acceleree, pour essayer l\'appli sans le jeu' }, ['Simuler une partie'])
     ]));
     if (etat.avertLive) corps.appendChild(el('p', { classe: 'note', texte: etat.avertLive }));
@@ -1836,17 +1857,18 @@
               .concat(R.stylesMorts(f).map(function (s) { return puceStyle(s, 'mort', true); }))
               .concat(restants.map(function (x) { return puceStyle(x.style, 'restant', true); })));
         }
-        g.appendChild(el('li', null, [el('button', { type: 'button', classe: 'membre' + (R.estFatigue(run, id, r) ? ' repos' : ''), onclick: function () { ouvrirFiche(id); }, 'aria-label': nom(id) + ', ouvrir la fiche' }, [
+        g.appendChild(el('li', { classe: 'membre-case' }, [el('button', { type: 'button', classe: 'membre' + (R.estFatigue(run, id, r) ? ' repos' : ''), onclick: function () { ouvrirFiche(id); }, 'aria-label': nomEquipe(id) + ', ouvrir la fiche' }, [
           splash(id, 'splash-membre'),
           portrait(id, 'grand'),
           el('span', { classe: 'membre-corps' }, [
-            el('span', { classe: 'membre-nom', texte: nom(id) }),
+            el('span', { classe: 'membre-nom', texte: nomEquipe(id) }),
+            f.surnom ? el('span', { classe: 'membre-vrai-nom', texte: nom(id) }) : null,
             el('span', { classe: 'membre-vies' }, [pipsVies(id), ' ' + pluriel(viesDe(id), 'vie')]),
             styles,
             el('span', { classe: 'carte-info', texte: bilanVD(f) }),
             barreFatigue(id)
           ])
-        ])]));
+        ]), el('button', { type: 'button', classe: 'btn-renommer', title: 'Renommer', 'aria-label': 'Renommer ' + nomEquipe(id), onclick: function () { renommer(id); } }, [icone('crayon')])]));
       })(mid);
     }
     corps.appendChild(g);
@@ -1863,7 +1885,7 @@
     corps.className = 'fiche-corps' + (vivant ? '' : ' fiche-absent');
     corps.appendChild(splash(id, 'splash-fiche', corps));
     corps.appendChild(el('div', { classe: 'fiche-tete' }, [portrait(id, 'grand'), el('div', null, [
-      el('h2', { texte: c.nom }), el('p', { classe: 'fiche-titre', texte: c.titre }),
+      el('h2', { texte: f.surnom || c.nom }), el('p', { classe: 'fiche-titre', texte: f.surnom ? c.nom + ', ' + c.titre : c.titre }),
       el('p', { classe: 'fiche-origine', texte: f.origine === 'starter' ? 'Starter de la run' : f.origine === 'reroll' ? 'Arrive par reroll' + (f.rerollDe ? ' (a la place de ' + nom(f.rerollDe) + ')' : '') : (f.captureLe ? 'Capture le ' + new Date(f.captureLe).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + (f.capturePartie ? ', partie ' + f.capturePartie : '') : 'Capture') }),
       vivant ? el('p', { classe: 'fiche-vies' }, [pipsVies(id), ' ' + pluriel(viesDe(id), 'vie')]) : null,
       vivant && texteAvantRepos(id) ? el('p', { classe: 'note', texte: texteAvantRepos(id) }) : null,
