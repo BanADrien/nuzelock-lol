@@ -13,7 +13,8 @@
 # actions en POST, fichiers servis depuis une liste fixe, mot de passe du client jamais renvoye.
 #
 # Parametres utiles aux tests : -Port, -DossierDonnees, -SansNavigateur, -HorsLigne, -FichierInfo,
-# -DelaiSansSignal (s, 0 = jamais d'arret automatique), -DelaiDemarrage (s, attente du premier onglet)
+# -DelaiSansSignal (s, 0 = jamais d'arret automatique), -DelaiDemarrage (s, attente du premier onglet),
+# -SansMiseAJour (pas de verification sur GitHub au lancement)
 
 param(
     [int]$Port = 0,
@@ -22,11 +23,23 @@ param(
     [switch]$HorsLigne,
     [string]$FichierInfo,
     [int]$DelaiSansSignal = 180,
-    [int]$DelaiDemarrage = 120
+    [int]$DelaiDemarrage = 120,
+    [switch]$SansMiseAJour
 )
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+
+# Mise a jour automatique (copie installee seulement, voir mise-a-jour.ps1). Si les fichiers ont change,
+# la nouvelle version de ce script est relancee a la place de celle-ci, avec les memes parametres.
+if (-not $SansMiseAJour -and -not $HorsLigne) {
+    $etatMaj = 'ignore'
+    try { $etatMaj = @(& (Join-Path $PSScriptRoot 'mise-a-jour.ps1'))[-1] } catch { }
+    if ($etatMaj -eq 'mis-a-jour') {
+        & (Join-Path $PSScriptRoot 'serveur.ps1') @PSBoundParameters -SansMiseAJour
+        exit $LASTEXITCODE
+    }
+}
 . (Join-Path $PSScriptRoot 'fonctions.ps1')
 
 if (-not $DossierDonnees) { $DossierDonnees = Join-Path $env:LOCALAPPDATA 'NuzlockeLoL' }

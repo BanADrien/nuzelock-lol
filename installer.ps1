@@ -6,14 +6,17 @@
 #   Relancer l'installeur depuis un ZIP plus recent met l'appli a jour.
 # Les runs ne sont jamais touchees : elles vivent a part, dans %LOCALAPPDATA%\NuzlockeLoL.
 #
-# Parametres utiles aux tests : -Copier (copie meme depuis un clone git), -Destination, -Bureau,
-# -SansMenuDemarrer
+# Ensuite, l'appli se met a jour toute seule a chaque lancement (mise-a-jour.ps1).
+#
+# Parametres : -Copier (copie meme depuis un clone git), -Destination, -Bureau, -SansMenuDemarrer,
+# -SansRaccourcis (mise a jour automatique : fichiers seulement)
 
 param(
     [switch]$Copier,
     [string]$Destination,
     [string]$Bureau,
-    [switch]$SansMenuDemarrer
+    [switch]$SansMenuDemarrer,
+    [switch]$SansRaccourcis
 )
 
 $ErrorActionPreference = 'Stop'
@@ -22,7 +25,7 @@ if (-not $Destination) { $Destination = Join-Path $env:LOCALAPPDATA 'Programs\Nu
 if (-not $Bureau) { $Bureau = [Environment]::GetFolderPath('Desktop') }
 
 # fichiers et dossiers necessaires a l'appli (les maquettes du dossier "concepts" ne sont pas copiees)
-$Fichiers = @('serveur.ps1', 'fonctions.ps1', 'Nuzlocke LoL.cmd', 'LISEZMOI.txt', 'nuzlocke.ico', 'Installer.cmd', 'installer.ps1')
+$Fichiers = @('serveur.ps1', 'fonctions.ps1', 'mise-a-jour.ps1', 'Nuzlocke LoL.cmd', 'LISEZMOI.txt', 'nuzlocke.ico', 'Installer.cmd', 'installer.ps1')
 $Dossiers = @('interface', 'donnees')
 
 function Meme-Dossier([string]$A, [string]$B) {
@@ -52,6 +55,7 @@ if ($surPlace) {
 
 # fichiers venus d'Internet (ZIP) : Windows les marque et peut bloquer ou avertir a chaque lancement
 Get-ChildItem -LiteralPath $cible -Recurse -File | Unblock-File
+if ($SansRaccourcis) { return }
 
 # raccourcis : fenetre noire reduite, icone de l'appli
 $shell = New-Object -ComObject WScript.Shell
