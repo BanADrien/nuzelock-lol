@@ -838,10 +838,10 @@ function creer(conteneur, calque, options) {
        { resultat: 'victoire' | 'defaite', champion: { id, nom, portrait }, capture: { id, nom, portrait, genre } | null, mort }
      A chaque partie : un rond. Capture -> grand rond avec le portrait du champion capture (liseret selon le genre) ;
      sinon petit rond discret avec le champion joue (liseret victoire / defaite) ; mort -> tombe + portrait grise.
-     Toutes les 10 cases : une stele portant un coffre a la matiere de son rang (ferme tant que la case n'est pas atteinte).
+     Toutes les 5 cases (PAS_CHEMIN) : une stele portant un coffre a la matiere de son rang (ferme tant que la case n'est pas atteinte).
      Regle et rangs dans economie.js (window.Economie) ; valeurs de secours si absent. */
   const ECO = window.Economie || null;
-  const PALIER = ECO ? ECO.PAS_CHEMIN : 10;
+  const PALIER = ECO ? ECO.PAS_CHEMIN : 5;
   const matiereCase = (n) => (ECO ? ECO.rangCoffre(n) : (n >= 80 ? 'diamant' : n >= 30 ? 'or' : n >= 10 ? 'metal' : 'bois'));
   const NOMS_MATIERE = { bois: 'Coffre de bois', metal: 'Coffre de metal', or: 'Coffre d\'or', diamant: 'Coffre de diamant' };
   function parcoursDepuisMarques(parties, marques) {

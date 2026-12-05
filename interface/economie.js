@@ -37,8 +37,8 @@
   /* Rang des coffres : monte avec le nombre de parties de la run (bois, puis metal a 10, or a 30,
      diamant a 80). Le coffre du jour et celui du chemin prennent le rang du moment ou ils sont gagnes. */
   var RANGS_COFFRE = [[0, 'bois'], [10, 'metal'], [30, 'or'], [80, 'diamant']];
-  // Chemin : un coffre toutes les 10 cases (parties comptees)
-  var PAS_CHEMIN = 10;
+  // Chemin : un coffre toutes les 5 cases (parties comptees)
+  var PAS_CHEMIN = 5;
   var GARANTIE_LEGENDAIRE = 30; // au plus tard le 30e coffre sans legendaire en donne un
   var PIECES_POIGNEE = 80;
 
@@ -136,7 +136,7 @@
     for (var i = 0; i < RANGS_COFFRE.length; i++) if (RANGS_COFFRE[i][0] > n) return { type: RANGS_COFFRE[i][1], dans: RANGS_COFFRE[i][0] - n, a: RANGS_COFFRE[i][0] };
     return null;
   }
-  // Coffre pose sur la case n du chemin (toutes les 10 cases), au rang de cette case ; sinon null
+  // Coffre pose sur la case n du chemin (toutes les PAS_CHEMIN cases), au rang de cette case ; sinon null
   function typeCoffreCase(n) {
     if (!n || n % PAS_CHEMIN) return null;
     return rangCoffre(n);
@@ -163,7 +163,7 @@
 
   /* Fin de partie complete : regles (mort de style, capture) + argent + coffres.
      issue : { resultat, lp, scores, talisman } ; le Talisman est retire de l'inventaire.
-     Coffres : jet de fin de partie (gagnee ou perdue) puis coffre du chemin toutes les 5 cases.
+     Coffres : jet de fin de partie (gagnee ou perdue) puis coffre du chemin toutes les PAS_CHEMIN cases.
      Rend { run, evenements } ; les evenements argent et coffres passent avant fin_run. */
 
   function terminerPartie(run, issue, reglages, rng, maintenant, stylesDe) {

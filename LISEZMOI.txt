@@ -103,7 +103,7 @@ Rang des coffres : monte avec les parties de la run (gagnees ou perdues). Bois a
 metal a 10 parties, or a 30, diamant a 80. L'ecran Coffres montre le rang et le suivant.
 - Coffre du jour : un gratuit par jour (deux avec la Deuxieme cle), au rang actuel.
 - Chemin : chaque partie fait avancer d'une case (les parties annulees ne comptent pas).
-  Un coffre toutes les 10 cases, au rang de la case ; ceux a venir sont visibles sur la carte.
+  Un coffre toutes les 5 cases, au rang de la case ; ceux a venir sont visibles sur la carte.
 - Fin de partie, gagnee ou perdue : un coffre au plus, 1 % diamant, 3 % or, 5 % metal,
   15 % bois. Flair du pillard : ces chances x1,25 par niveau.
 Les coffres gagnes avant cette version sont devenus des coffres de bois.
