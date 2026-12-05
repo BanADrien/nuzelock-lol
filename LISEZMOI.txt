@@ -5,8 +5,9 @@ Lancer
 ------
 Double-cliquer sur "Nuzlocke LoL.cmd". Une fenetre noire s'ouvre et la page s'affiche
 dans le navigateur. Pour arreter, fermer l'onglet suffit : la fenetre noire se ferme
-toute seule une trentaine de secondes apres le dernier onglet de l'appli (recharger la page
-ne l'arrete pas).
+toute seule une quinzaine de secondes apres le dernier onglet de l'appli (recharger la page
+ne l'arrete pas). Tant que LoL est ouvert, elle reste allumee meme si le navigateur met
+l'onglet en veille pendant la partie.
 Au premier lancement, le PC doit etre connecte a Internet (liste des champions,
 portraits, icone de profil). Ensuite tout est garde en cache et l'appli marche hors ligne.
 

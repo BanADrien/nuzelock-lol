@@ -1,7 +1,8 @@
 # Serveur local de Nuzlocke LoL (Windows PowerShell 5.1, rien a installer)
 # Lance par "Nuzlocke LoL.cmd" : ecoute sur 127.0.0.1 (port libre), ouvre la page dans le navigateur
 # par defaut, s'arrete tout seul quand plus aucun onglet de l'appli n'est ouvert : la page envoie
-# un signal de vie toutes les 10 s (/api/vivant) ; sans signal pendant 30 s, le serveur s'arrete.
+# un signal de vie toutes les 10 s (/api/vivant) ; sans signal pendant 3 min, le serveur s'arrete
+# (le navigateur ralentit les onglets en arriere-plan), mais jamais tant que LoL est ouvert.
 # A la fermeture d'un onglet (/api/fermeture), le delai passe a 15 s (un rechargement renvoie un signal).
 #
 # Role du serveur : servir la page, garder la run sur le disque (%LOCALAPPDATA%\NuzlockeLoL),
@@ -20,7 +21,7 @@ param(
     [switch]$SansNavigateur,
     [switch]$HorsLigne,
     [string]$FichierInfo,
-    [int]$DelaiSansSignal = 30,
+    [int]$DelaiSansSignal = 180,
     [int]$DelaiDemarrage = 120
 )
 
@@ -444,7 +445,8 @@ function Traiter-Requete($Ctx) {
         if (-not (Jetons-Egaux ([string]$req.Headers['X-Jeton']) $Jeton)) { Repondre-Erreur $Ctx 403 'Session expiree : relance Nuzlocke LoL.cmd.'; return }
         try { $corps = Lire-Corps $req } catch { Repondre-Erreur $Ctx 400 'Requete illisible.'; return }
         # toute demande authentifiee prouve qu'un onglet est ouvert ; la fermeture d'un onglet raccourcit le delai
-        if ($chemin -eq '/api/fermeture') { Prolonger-Vie ([Math]::Min(15, $DelaiSansSignal)); Repondre-Json $Ctx 200 @{ ok = $true }; return }
+        if ($chemin -eq '/api/fermeture') { $Script:FermetureDemandee = $true; Prolonger-Vie ([Math]::Min(15, $DelaiSansSignal)); Repondre-Json $Ctx 200 @{ ok = $true }; return }
+        $Script:FermetureDemandee = $false
         Prolonger-Vie $DelaiSansSignal
         # runs : numero strict (1 a 6 chiffres, pas de zero), le nom du fichier en decoule
         if ($chemin -cmatch '^/api/sauver-run/([1-9][0-9]{0,5})$') { Action-Sauver $Ctx $corps (Fichier-Run $Matches[1]) $true; return }
@@ -511,6 +513,16 @@ $Script:Quitter = $false
 $Script:Echeance = (Get-Date).AddSeconds([Math]::Max($DelaiDemarrage, $DelaiSansSignal))
 function Prolonger-Vie([int]$Secondes) { if ($DelaiSansSignal -gt 0) { $Script:Echeance = (Get-Date).AddSeconds($Secondes) } }
 function Delai-Expire { return ($DelaiSansSignal -gt 0 -and (Get-Date) -gt $Script:Echeance) }
+# Pendant une partie, le navigateur ralentit (voire gele) l'onglet en arriere-plan : ses signaux de vie
+# n'arrivent plus. Tant que le jeu ou le client LoL est ouvert, le serveur reste donc allume,
+# sauf si l'onglet a ete ferme (signal /api/fermeture, annule par toute demande suivante).
+$Script:FermetureDemandee = $false
+function LoL-Ouvert { return ((Port-Local-Ouvert 2999) -or ($null -ne (Trouver-Client))) }
+function Doit-Quitter {
+    if (-not (Delai-Expire)) { return $false }
+    if (-not $Script:FermetureDemandee -and (LoL-Ouvert)) { Prolonger-Vie $DelaiSansSignal; return $false }
+    return $true
+}
 
 Migrer-Runs
 Mettre-A-Jour-Champions
@@ -528,7 +540,7 @@ try {
         $attente = $Serveur.BeginGetContext($null, $null)
         while (-not $attente.AsyncWaitHandle.WaitOne(500)) {
             Suivre-MiseAJour-Roles
-            if (Delai-Expire) { $Script:Quitter = $true; break }
+            if (Doit-Quitter) { $Script:Quitter = $true; break }
         }
         if ($Script:Quitter) { Dire 'Plus aucun onglet ouvert : arret du serveur.'; break }
         try { $ctx = $Serveur.EndGetContext($attente) } catch { break }
